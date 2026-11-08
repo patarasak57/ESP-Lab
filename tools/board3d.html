@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>บอร์ด ESP32 3 มิติ · TRU ESP32 Lab</title>
+  <meta name="theme-color" content="#0b7a80">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/main.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../vendor/three/three.module.js",
+      "three/addons/": "../vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../">
+        <img class="brand-logo" src="../assets/favicon.svg" alt="" width="30" height="30">
+        <span class="brand-name" data-site-name>TRU ESP32 Lab</span>
+      </a>
+      <span class="header-spacer"></span>
+      <a class="btn btn-ghost btn-sm" href="../">← หน้าแรก</a>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="สลับธีม"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="lesson-hero">
+      <nav class="breadcrumb" aria-label="ตำแหน่ง">
+        <a href="../">หน้าแรก</a><span aria-hidden="true">›</span><span>เครื่องมือ</span>
+      </nav>
+      <h1>บอร์ด ESP32 DevKit V1 แบบ 3 มิติ</h1>
+      <p class="lesson-subtitle">หมุนดูรอบบอร์ด แตะขาหรือชิ้นส่วนเพื่อดูชื่อ หน้าที่ และข้อควรระวัง</p>
+    </section>
+
+    <div class="filter-row" role="group" aria-label="กรองขาตามความสามารถ" id="filters"></div>
+
+    <div class="viewer-layout">
+      <div>
+        <div class="viewer" id="viewer">
+          <div class="viewer-loading" id="viewer-loading">กำลังโหลดโมเดล…</div>
+          <div class="viewer-toolbar">
+            <button class="btn" type="button" id="btn-labels" aria-pressed="false">🏷️ ชื่อขา</button>
+            <button class="btn" type="button" id="btn-reset" title="รีเซ็ตมุมกล้อง">⟲ <span class="visually-hidden">รีเซ็ตมุมกล้อง</span></button>
+            <button class="btn" type="button" id="btn-full" title="เต็มจอ">⛶ <span class="visually-hidden">เต็มจอ</span></button>
+          </div>
+          <div class="viewer-hint" id="viewer-hint">ลากเพื่อหมุน · หยิก/สกรอลล์เพื่อซูม · แตะขาเพื่อดูข้อมูล</div>
+        </div>
+        <ul class="legend" aria-label="ความหมายของสีป้ายชื่อขา">
+          <li><i style="background:#d33a2f"></i>ไฟเลี้ยง</li>
+          <li><i style="background:#2b2f36"></i>กราวด์</li>
+          <li><i style="background:#0b7a80"></i>GPIO</li>
+          <li><i style="background:#1f5fbf"></i>รับเข้าอย่างเดียว</li>
+          <li><i style="background:#7a4fd1"></i>ควบคุม (EN)</li>
+        </ul>
+      </div>
+      <aside class="card info-panel" id="info" aria-live="polite"></aside>
+    </div>
+
+    <section class="section" aria-labelledby="pins-title">
+      <div class="section-head">
+        <h2 id="pins-title">ตารางขาทั้ง 30 ขา</h2>
+        <p>มองจากด้านบน ให้เสาอากาศอยู่ด้านบน และพอร์ต USB อยู่ด้านล่าง</p>
+      </div>
+      <div class="pin-table" id="pin-table"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© <span data-year></span> <span data-site-name>TRU ESP32 Lab</span></div>
+  </footer>
+
+  <script type="module" src="../js/pages/board3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+# TRU ESP32 Lab
+
+เว็บบทเรียน ESP32 ภาษาไทย แบบลงมือทำ พร้อมโมเดล 3 มิติและการจำลองวงจร
+
+- **13 บทเรียน 6 หมวด** — แต่ละบทมี 5 แท็บเหมือนกัน: 💡 หลักการ · 🔌 ต่อวงจร · ⌨️ อ่านโค้ด · 🧊 จำลอง 3 มิติ · 📝 ทดสอบ
+- **ฉากจำลอง 3 มิติ** — กดรันแล้วไฮไลต์บรรทัดโค้ดคู่กับผลบนโมเดล (LED สว่าง, ลำโพงมีเสียงจริง, เซอร์โวหมุน, Serial Monitor)
+- **เครื่องมือโต้ตอบ 6 ตัว** — บอร์ด ESP32 3 มิติ, กฎของโอห์ม, แถบสีตัวต้านทาน, เบรดบอร์ด, คำนวณ R ของ LED, PWM
+- **ความก้าวหน้า** เก็บในเบราว์เซอร์ ส่งออกเป็นไฟล์ JSON ส่งอาจารย์ได้
+- **Static site ล้วน** — HTML + CSS + JavaScript (ES Modules) ไม่มี backend ไม่ต้อง build ไม่ต้อง `npm install` ใช้งานออฟไลน์ได้ (Three.js และฟอนต์อยู่ในโปรเจกต์)
+- รองรับมือถือ (mobile-first) และโหมดมืด
+
+---
+
+## สารบัญ
+
+1. [รันในเครื่อง (Windows / macOS)](#1-รันในเครื่อง)
+2. [เผยแพร่บน GitHub Pages](#2-เผยแพร่บน-github-pages)
+3. [โครงสร้างโปรเจกต์](#3-โครงสร้างโปรเจกต์)
+4. [ตั้งค่าเว็บ](#4-ตั้งค่าเว็บ)
+5. [เพิ่มบทเรียนใหม่ทีละขั้น](#5-เพิ่มบทเรียนใหม่ทีละขั้น)
+6. [เพิ่มชิ้นส่วน 3 มิติใหม่ใน parts.js](#6-เพิ่มชิ้นส่วน-3-มิติใหม่)
+7. [ความก้าวหน้าและไฟล์ JSON สำหรับอาจารย์](#7-ความก้าวหน้าและไฟล์-json)
+8. [เบราว์เซอร์ที่รองรับและประสิทธิภาพ](#8-เบราว์เซอร์ที่รองรับและประสิทธิภาพ)
+9. [แก้ปัญหาที่พบบ่อย](#9-แก้ปัญหาที่พบบ่อย)
+10. [สัญญาอนุญาต](#10-สัญญาอนุญาต)
+
+---
+
+## 1. รันในเครื่อง
+
+เว็บใช้ ES Modules จึง **ต้องเปิดผ่านเว็บเซิร์ฟเวอร์** (ดับเบิลคลิก `index.html` ตรง ๆ จะไม่ทำงาน) วิธีที่ง่ายที่สุดคือใช้ Python ซึ่งมีเว็บเซิร์ฟเวอร์ในตัว
+
+### ขั้นที่ 1: ดาวน์โหลดโปรเจกต์
+
+ถ้ามี Git:
+
+```bash
+git clone https://github.com/<ชื่อผู้ใช้>/<ชื่อ-repo>.git
+cd <ชื่อ-repo>
+```
+
+ถ้าไม่มี Git: ในหน้า GitHub กดปุ่ม **Code → Download ZIP** แล้วแตกไฟล์
+
+### ขั้นที่ 2: เปิดเว็บเซิร์ฟเวอร์
+
+**Windows** — เปิด *Command Prompt* หรือ *PowerShell* ในโฟลเดอร์โปรเจกต์ (ใน File Explorer พิมพ์ `cmd` ที่ช่องที่อยู่แล้วกด Enter) แล้วพิมพ์
+
+```bash
+py -m http.server 8000
+```
+
+(ถ้าไม่มีคำสั่ง `py` ให้ลอง `python -m http.server 8000` หรือติดตั้ง Python จาก python.org โดยติ๊ก *Add Python to PATH*)
+
+**macOS** — เปิด *Terminal* แล้ว `cd` เข้าโฟลเดอร์โปรเจกต์ แล้วพิมพ์
+
+```bash
+python3 -m http.server 8000
+```
+
+### ขั้นที่ 3: เปิดเบราว์เซอร์
+
+ไปที่ <http://localhost:8000> — กด `Ctrl + C` ใน Terminal เมื่อต้องการปิดเซิร์ฟเวอร์
+
+### ทดลองบนมือถือ
+
+ให้มือถือและคอมพิวเตอร์ต่อ Wi-Fi เดียวกัน แล้วหา IP ของคอมพิวเตอร์
+
+- Windows: `ipconfig` → ดู *IPv4 Address*
+- macOS: `ipconfig getifaddr en0`
+
+จากนั้นเปิดบนมือถือ เช่น `http://192.168.1.25:8000` (ถ้าเปิดไม่ได้ ให้อนุญาต Python ใน Firewall)
+
+> ใช้เครื่องมืออื่นแทน Python ได้ เช่น ส่วนขยาย **Live Server** ของ VS Code หรือ `npx serve`
+
+---
+
+## 2. เผยแพร่บน GitHub Pages
+
+1. สร้าง repository ใหม่บน GitHub (เช่น `esp32-lab`) แบบ **Public**
+2. อัปโหลดไฟล์ทั้งหมดในโปรเจกต์ (รวมไฟล์ `.nojekyll`) — ใช้ Git:
+   ```bash
+   git init
+   git add .
+   git commit -m "TRU ESP32 Lab"
+   git branch -M main
+   git remote add origin https://github.com/<ชื่อผู้ใช้>/esp32-lab.git
+   git push -u origin main
+   ```
+   หรือในหน้า repo กด **Add file → Upload files** แล้วลากทั้งโฟลเดอร์มาวาง
+3. ไปที่ **Settings → Pages**
+4. หัวข้อ *Build and deployment* เลือก **Source: Deploy from a branch**, **Branch: `main`**, โฟลเดอร์ **`/ (root)`** แล้วกด **Save**
+5. รอ 1–2 นาที เว็บจะอยู่ที่ `https://<ชื่อผู้ใช้>.github.io/esp32-lab/`
+
+**อัปเดตเนื้อหา:** แก้ไฟล์แล้ว push (หรืออัปโหลดทับ) GitHub Pages จะอัปเดตเองภายในไม่กี่นาที ถ้ายังเห็นของเก่า ให้กด `Ctrl + Shift + R` (หรือ `Cmd + Shift + R`)
+
+> **ไฟล์ `.nojekyll` ห้ามลบ** — ถ้าไม่มี GitHub Pages จะไม่เผยแพร่ไฟล์ที่ขึ้นต้นด้วย `_` เช่น `_template.js`
+> ทุกลิงก์ในเว็บเป็น path แบบสัมพัทธ์ จึงทำงานได้ทั้งที่ `/` และ `/ชื่อ-repo/` โดยไม่ต้องแก้
+
+---
+
+## 3. โครงสร้างโปรเจกต์
+
+```
+/index.html              หน้าแรก: เครื่องมือ + การ์ดบทเรียน + แถบความก้าวหน้า + ส่งออก JSON
+/lesson.html?id=05       หน้าบทเรียน (5 แท็บ) โหลดเนื้อหาจาก /js/lessons ตาม id
+/tools/*.html            เครื่องมือโต้ตอบแบบเต็มหน้า (6 หน้า)
+/404.html                หน้าไม่พบ (สำหรับ GitHub Pages)
+/css/main.css            ธีม สี โหมดมืด และสไตล์ทั้งหมด
+/css/fonts.css           ฟอนต์ IBM Plex (ไฟล์อยู่ใน /assets/fonts)
+/js/config.js            ★ ชื่อเว็บ เกณฑ์ผ่าน การล็อกบท
+/js/ui.js                ส่วนหัว ปุ่มธีม toast กล่องยืนยัน
+/js/tools.js             รายชื่อเครื่องมือโต้ตอบ
+/js/tools/*.js           โค้ดเครื่องมือ 2 มิติ (ฝังในบทเรียนได้)
+/js/pages/*.js           สคริปต์ของแต่ละหน้า (home, lesson, board3d)
+/js/lessons/index.js     ★ ทะเบียนบทเรียนและหมวด
+/js/lessons/xx-*.js      ★ เนื้อหาบทเรียน บทละ 1 ไฟล์
+/js/lessons/_template.js ★ แม่แบบสำหรับเขียนบทใหม่
+/js/engine/
+  scene3d.js             ฉาก 3 มิติ: กล้อง OrbitControls, เรนเดอร์เมื่อเปลี่ยน, การแตะ, ป้ายชื่อ
+  parts.js               ★ ชิ้นส่วน 3 มิติแบบ procedural ทั้งหมด
+  esp32-pins.js          ข้อมูลขา 30 ขาของ DevKit V1
+  sim-scene.js           ★ สร้างวงจรจากข้อมูลบทเรียน + เชื่อมกับ simulator
+  sim-panel.js           แท็บ "จำลอง 3 มิติ": ปุ่มรัน โค้ด Serial Monitor อินพุต
+  simulator.js           ตัวจำลองคำสั่ง Arduino และตัวรันสคริปต์
+  quiz.js                แบบทดสอบ
+  progress.js            เก็บความก้าวหน้าใน localStorage + ส่งออก JSON
+  access.js              กฎการปลดล็อกบท
+  lessons.js             โหลดบทเรียนจากทะเบียน
+  highlight.js           syntax highlight โค้ด Arduino
+  resistor-colors.js     รหัสสีตัวต้านทาน
+/vendor/three/           Three.js r187 (+ OrbitControls, CSS2DRenderer, RoomEnvironment)
+/assets/                 ฟอนต์ และไอคอน
+```
+
+ไฟล์ที่มี ★ คือไฟล์ที่ผู้สอนมักแก้ ส่วนที่เหลือเป็น engine ไม่จำเป็นต้องแตะเมื่อเพิ่มบทเรียน
+
+---
+
+## 4. ตั้งค่าเว็บ
+
+แก้ที่ `js/config.js` ที่เดียว
+
+```js
+export const SITE = {
+  name: "TRU ESP32 Lab",        // ชื่อเว็บ (แสดงทุกหน้า)
+  tagline: "...",               // คำอธิบายใต้หัวข้อหน้าแรก
+  storagePrefix: "esp32lab",    // prefix ของ localStorage — เปลี่ยนถ้าใช้หลายเว็บในโดเมนเดียวกัน
+  passPercent: 70,              // เกณฑ์ผ่านแบบทดสอบ (%)
+  lockLessons: true,            // true = ต้องผ่านแบบทดสอบบทก่อนหน้าจึงเปิดบทถัดไป
+};
+```
+
+> ชื่อในแท็บ `<title>` ของไฟล์ HTML เขียนไว้ตรง ๆ ด้วย ถ้าเปลี่ยนชื่อเว็บให้ค้นหาคำว่า `TRU ESP32 Lab` แล้วแทนที่ทั้งโปรเจกต์
+> ถ้าเปลี่ยน `storagePrefix` ต้องแก้คำว่า `esp32lab.theme` ใน `js/theme-init.js` ให้ตรงกันด้วย
+
+**กฎการล็อกบท:** บทหนึ่งเปิดได้เมื่อผ่านแบบทดสอบของ *ทุกบทก่อนหน้าที่มีแบบทดสอบ* (บทที่ยังไม่มีแบบทดสอบไม่ขวาง) ตั้ง `lockLessons: false` เพื่อเปิดทุกบท เช่น ตอนอาจารย์ตรวจเนื้อหา
+
+---
+
+## 5. เพิ่มบทเรียนใหม่ทีละขั้น
+
+เพิ่มบทได้โดย **ไม่ต้องแก้ engine** — สร้างไฟล์ 1 ไฟล์ และลงทะเบียน 1 บรรทัด
+
+### ขั้นที่ 1: คัดลอกแม่แบบ
+
+คัดลอก `js/lessons/_template.js` เป็นไฟล์ใหม่ เช่น `js/lessons/14-lcd.js` (ดูตัวอย่างเต็มที่ `05-blink.js`)
+
+### ขั้นที่ 2: ลงทะเบียนใน `js/lessons/index.js`
+
+```js
+export const LESSONS = [
+  // ...บทเดิม
+  { id: "14", file: "./14-lcd.js" },
+];
+```
+
+ลำดับใน `LESSONS` = ลำดับการเรียน (ใช้กับปุ่ม "บทถัดไป →" และการล็อก) ถ้าต้องการหมวดใหม่ ให้เพิ่มใน `CATEGORIES`
+
+### ขั้นที่ 3: กรอกข้อมูลบท
+
+```js
+export default {
+  id: "14",                      // ต้องตรงกับทะเบียน
+  category: "project",           // start | basic | led | input | sound | project
+  title: "จอ LCD",
+  subtitle: "คำอธิบาย 1 บรรทัดบนการ์ด",
+  icon: "📟",
+  duration: 45,                  // นาที
+  objectives: ["...", "..."],
+  principle: [...],              // แท็บ 1
+  wiring: {...},                 // แท็บ 2
+  code: {...},                   // แท็บ 3
+  sim: {...},                    // แท็บ 4 (ใส่ null ได้ถ้ายังไม่มี)
+  quiz: {...},                   // แท็บ 5
+};
+```
+
+ใส่ `status: "draft"` ระหว่างเขียน จะขึ้นป้าย "กำลังจัดทำ" บนการ์ด ส่วนไหนยังไม่มีให้ใส่ `null` หน้าเว็บจะแสดงข้อความแทน
+
+#### แท็บ 1 — `principle` (array ของ block เรียงบนลงล่าง)
+
+| type | ข้อมูล | ผลลัพธ์ |
+|---|---|---|
+| `html` | `html: "<h2>…</h2><p>…</p>"` | เนื้อหา HTML |
+| `callout` | `variant: "tip" \| "warn" \| "danger" \| "ok"`, `title`, `html` | กล่องเน้น |
+| `figure` | `svg: "<svg …>"`, `caption` | ภาพ SVG |
+| `tool` | `tool: "ohm" \| "resistor" \| "breadboard" \| "led-r" \| "pwm" \| "board3d"`, `note`, `options` | ฝังเครื่องมือโต้ตอบ (board3d เป็นลิงก์) |
+
+> ใน SVG ใช้ `style="fill:var(--text)"` / `stroke:var(--border-strong)` แทนสีตายตัว เพื่อให้แสดงผลดีทั้งโหมดสว่างและมืด
+
+#### แท็บ 2 — `wiring`
+
+```js
+wiring: {
+  parts: ["ESP32 DevKit V1 × 1", "LED × 1"],
+  table: [{ device: "LED", pin: "ขายาว (+)", to: "GPIO 2 ผ่าน 220 Ω", wire: "#e5484d" }],
+  figure: { svg: "<svg …>", caption: "…" },
+  warnings: [{ variant: "danger", title: "…", html: "<p>…</p>" }],
+}
+```
+
+#### แท็บ 3 — `code`
+
+```js
+code: {
+  filename: "sketch.ino",
+  source: `void setup() {\n  pinMode(2, OUTPUT);\n}\n...`,   // ใช้ backtick
+  notes: { 2: "คำอธิบายบรรทัดที่ 2 (เขียน HTML ได้)" },        // เลขบรรทัด → คำอธิบาย
+}
+```
+
+#### แท็บ 4 — `sim` (ฉากจำลอง 3 มิติ)
+
+```js
+sim: {
+  camera: { position: [6, 88, 92], target: [4, -2, 0] },   // หน่วยมิลลิเมตร
+  watch: [2],                                              // ขาที่แสดงสถานะใต้ฉาก
+  sound: false,                                            // true = แสดงปุ่มปิดเสียง (บทที่ใช้ tone)
+  circuit: {
+    breadboard: { rows: 30 },                // 30 (ครึ่งแผ่น) หรือมากกว่าถ้าชิ้นส่วนเยอะ
+    board: { row: 5, flip: false },          // ESP32 เสียบคร่อมเบรดบอร์ด (ดูตารางขาด้านล่าง)
+    parts: [
+      { id: "r1", type: "resistor", ohms: 220, from: "c25", to: "c29" },
+      { id: "led1", type: "led", color: "red", anode: "d29", cathode: "d30", gpio: 2 },
+    ],
+    wires: [{ id: "w1", from: "a16", to: "a25", color: "red", height: 8 }],
+    flows: [{ gpio: 2, path: ["b16", "w1", "r1", "led1", "w2", "w3", "b18"] }],
+  },
+  labels: { pins: ["R11", "R13"], parts: { r1: "220 Ω", led1: "LED" } },
+  inputs: [],                                // ปุ่มกด / slider (ดูด้านล่าง)
+  script: { setup: [...], loop: [...] },     // สคริปต์จำลอง
+}
+```
+
+**ชื่อรูบนเบรดบอร์ด:** `a1`–`j30` (แถว 1–30, คอลัมน์ a–j) และรางไฟ `A+:5`, `A-:5` (ฝั่งคอลัมน์ a), `J+:5`, `J-:5` (ฝั่งคอลัมน์ j) — รางไฟเว้นรูทุก 6 แถว (แถว 3, 9, 15, 21, 27, 33, 39 ไม่มีรูราง)
+
+**ตำแหน่งขา ESP32 เมื่อ `board: { row: 5 }`** — บอร์ดกว้างจนเหลือรูว่างแค่คอลัมน์ **a** ใช้สายจากรู `a<แถว>` ได้เฉพาะแถวขวา:
+
+| แถว | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ขา | D23 | D22 | TX0 | RX0 | D21 | D19 | D18 | D5 | TX2 | RX2 | D4 | D2 | D15 | GND | 3V3 |
+| id | R0 | R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 | R14 |
+
+**เมื่อ `board: { row: 5, flip: true }`** (หมุนบอร์ด 180° ให้ใช้ขาแถวซ้ายได้ เช่น VIN 5 V หรือขา ADC1):
+
+| แถว | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ขา | VIN | GND | D13 | D12 | D14 | D27 | D26 | D25 | D33 | D32 | D35 | D34 | VN | VP | EN |
+| id | L14 | L13 | L12 | L11 | L10 | L9 | L8 | L7 | L6 | L5 | L4 | L3 | L2 | L1 | L0 |
+
+เมื่อ flip เสาอากาศของบอร์ดจะยื่นคลุมแถว 20–23 ควรวางชิ้นส่วนตั้งแต่แถว 24 ขึ้นไป
+
+**ชนิดชิ้นส่วน (`parts[].type`)**
+
+| type | ฟิลด์ | หมายเหตุ |
+|---|---|---|
+| `led` | `color` (red/green/blue/yellow/white), `anode`, `cathode`, `gpio`, `brightness` | สว่างตามระดับขา (รองรับ PWM) |
+| `resistor` | `ohms`, `from`, `to` | แถบสีคำนวณจากค่าอัตโนมัติ — ขาต้องอยู่คนละแถว |
+| `button` | `from` (เช่น `e21`), `to` (มุมตรงข้าม เช่น `f23`) | ปุ่ม 4 ขาคร่อมร่องกลาง |
+| `pot` | `pins: [ขา1, ขากลาง, ขา3]`, `label` | VR ลูกบิดหมุนตาม slider |
+| `ldr` | `from`, `to` | |
+| `touchpad` | `at` | แผ่นโลหะสำหรับ Touch |
+| `piezo` | `plus`, `minus`, `gpio` | สั่นและแสดงวงคลื่นเมื่อ tone() |
+| `servo` | `pins: [GND, VCC, SIG]`, `gpio`, `at: { row, front }`, `bin` | ตัววางหน้าเบรดบอร์ด, `bin: true` = มีถังขยะ |
+| `ultrasonic` | `pins: [VCC, TRIG, ECHO, GND]`, `distance` | HC-SR04 พร้อมวัตถุเลื่อนตาม slider |
+| `lcd` | `pins: [GND, VCC, SDA, SCL]` | จอ 16×2 แสดงข้อความจาก `lcdPrint` |
+
+**สายไฟ (`wires`)**: `from`, `to`, `color` (red, black, yellow, green, blue, orange, white, purple หรือรหัส `#rrggbb`), `height` (ความโค้ง มม.)
+
+**เส้นทางกระแส (`flows`)**: เรียงชื่อรู/สาย/ชิ้นส่วนจากขั้ว + ไป − ระบบต่อจุดให้เอง อนุภาคจะวิ่งเมื่อขา `gpio` เป็น HIGH (`scale` = ความเร็วสัมพัทธ์)
+
+**อินพุตระหว่างรัน (`inputs`)**
+
+```js
+inputs: [
+  { type: "button", part: "btn1", gpio: 4, label: "ปุ่ม D4" },          // กดค้าง → LOW (ใช้กับ INPUT_PULLUP)
+  { type: "touch",  part: "pad1", gpio: 4, label: "แตะแผ่นโลหะ" },       // touchRead() ลดลงเมื่อแตะ
+  { type: "slider", part: "pot1", gpio: 4, label: "หมุน VR", min: 0, max: 100, value: 50, unit: "%",
+    toAnalog: (v) => v / 100 * 4095,     // ค่า ADC 0–4095
+    toPart: (v) => v / 100,              // ส่งให้ชิ้นส่วน (หมุน VR / ระยะ HC-SR04)
+    // toInput: (v) => ({ pulseUs: v * 58 }),  // ค่าอื่น ๆ เช่นพัลส์ ECHO
+    // ambient: (v) => v / 100,                // ความสว่างของฉาก 0–1
+    // format: (v) => `${v} lux`,              // ข้อความที่แสดง
+  },
+]
+```
+
+**สคริปต์จำลอง (`script`)** — ไม่ได้แปลภาษา C++ จริง แต่ระบุว่าแต่ละบรรทัดทำอะไร
+
+```js
+script: {
+  setup: [
+    { line: 5, action: (sim) => sim.pinMode(2, sim.OUTPUT) },
+  ],
+  loop: [
+    { line: 9,  action: (sim) => sim.digitalWrite(2, sim.HIGH) },
+    { line: 10, delay: 500 },                                   // delay(500)
+    { line: 14, action: (sim) => (sim.digitalRead(4) === sim.LOW ? null : "else") }, // if → กระโดด
+    { line: 17, label: "else", action: (sim) => sim.digitalWrite(2, sim.LOW) },
+  ],
+}
+```
+
+- `line` = เลขบรรทัดในโค้ด (ไฮไลต์ขณะรัน), `delay` = เวลา ms ของ `delay()`
+- `action` คืนชื่อ `label` เพื่อกระโดด (ใช้ทำ if/else และลูป for) คืน `null` เพื่อไปบรรทัดถัดไป
+- เก็บตัวแปรของโปรแกรมใน `sim.vars` เช่น `sim.vars.count` (ล้างเมื่อกดรีเซ็ต)
+- `loop: []` = loop() ว่าง โปรแกรมจบหลัง setup
+
+**คำสั่งที่ใช้ได้ใน `action(sim)`**
+
+| กลุ่ม | คำสั่ง |
+|---|---|
+| ดิจิทัล | `pinMode(g, mode)`, `digitalWrite(g, v)`, `digitalRead(g)` — ค่าคงที่ `sim.HIGH`, `sim.LOW`, `sim.OUTPUT`, `sim.INPUT`, `sim.INPUT_PULLUP` |
+| แอนะล็อก / PWM | `analogRead(g)`, `analogReadResolution(bits)`, `analogWrite(g, 0–255)`, `ledcAttach(g, freq, bits)`, `ledcWrite(g, duty)`, `touchRead(g)`, `map(x, a, b, c, d)` |
+| เวลา | `millis()`, `delay(ms)` (ภายใน action), `delayMicroseconds(us)`, `pulseIn(g)` |
+| เสียง / มอเตอร์ | `tone(g, freq, ms?)`, `noTone(g)`, `servoAttach(g)`, `servoWrite(g, angle)` |
+| Serial | `serialBegin(baud)`, `serialPrint(x)`, `serialPrintln(x)` |
+| LCD | `lcdInit()`, `lcdClear()`, `lcdSetCursor(col, row)`, `lcdPrint(text)`, `lcdBacklight(on)` |
+
+#### แท็บ 5 — `quiz`
+
+```js
+quiz: {
+  passPercent: 70,     // ไม่ใส่ = ใช้ค่าจาก config.js
+  questions: [
+    { type: "mcq", q: "คำถาม", choices: ["ก", "ข", "ค", "ง"], answer: 1, explain: "เหตุผล" }, // answer = index เริ่ม 0
+    { type: "tf",  q: "ข้อความ", answer: true, explain: "เหตุผล" },
+  ],
+}
+```
+
+ระบบสุ่มลำดับข้อและตัวเลือกให้เอง (ใส่ `shuffleChoices: false` ในข้อที่ไม่ต้องการสลับตัวเลือก เช่น "ถูกทุกข้อ")
+
+### ขั้นที่ 4: ทดสอบ
+
+เปิด `http://localhost:8000/lesson.html?id=14` ตรวจทั้ง 5 แท็บ — ถ้ามีข้อผิดพลาดจะแสดงในหน้าเว็บและใน Console ของเบราว์เซอร์ (`F12`)
+
+---
+
+## 6. เพิ่มชิ้นส่วน 3 มิติใหม่
+
+ชิ้นส่วนทุกชิ้นสร้างจาก geometry ของ Three.js (ไม่ใช้ไฟล์ .glb) หน่วยเป็น **มิลลิเมตร** แกน x = ตามแถวเบรดบอร์ด, y = ขึ้นบน, z = ตามคอลัมน์ ผิวบนของเบรดบอร์ดอยู่ที่ y = 0
+
+### ขั้นที่ 1: เขียนฟังก์ชันใน `js/engine/parts.js`
+
+ทุกชิ้นคืนค่า object รูปแบบเดียวกัน ตัวอย่างเซนเซอร์ 3 ขา:
+
+```js
+export function createTempSensor(o = {}) {
+  const [p0, p1, p2] = o.legs;                 // ตำแหน่งรู (THREE.Vector3)
+  const g = new THREE.Group();
+  for (const p of o.legs) g.add(box(0.5, 6, 0.5, "silver", p.x, 2, p.z));   // ขา
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.4, 2.4, 5, 24, 1, false, 0, Math.PI),     // ทรงครึ่งกระบอก (TO-92)
+    material("chip"));
+  body.position.set(p1.x, 7, p1.z);
+  g.add(body);
+  const hit = hitBox(9, 12, 6, p1.x, 5, p1.z);  // กล่องรับการแตะ (ไม่ถูกวาด)
+  g.add(hit);
+  return {
+    kind: "temp",
+    object: g,
+    pickables: [{ mesh: hit, info: { type: "component", id: o.id, part: "temp", priority: 5,
+      title: "เซนเซอร์อุณหภูมิ", desc: "คำอธิบายที่แสดงเมื่อผู้เรียนแตะชิ้นส่วนนี้" } }],
+    setValue(v) { /* เปลี่ยนรูปลักษณ์ตาม slider (ไม่จำเป็น) */ },
+  };
+}
+```
+
+ตัวช่วยที่มีให้ใน parts.js: `box(w, h, d, วัสดุ, x, y, z)`, `material("silver" | "gold" | "plastic" | "chip" | "shield" | …)`, `hitBox(...)`, `decal(canvas, w, d, y)` (ลายสกรีนจาก canvas)
+
+ฟังก์ชันเสริมที่ engine เรียกใช้ถ้ามี: `setLevel(0–1)` (ตามขา gpio), `setPressed(bool)` (ปุ่ม), `setValue(v)` (slider), `flowPoints()` (เส้นทางอนุภาคกระแส), `tick(dt)` (แอนิเมชัน)
+
+### ขั้นที่ 2: ลงทะเบียนใน `PLACERS` ของ `js/engine/sim-scene.js`
+
+```js
+temp: (p, bb) => createTempSensor({ id: p.id, legs: p.pins.map((h) => bb.hole(h)) }),
+```
+
+### ขั้นที่ 3: ใช้ในบทเรียน
+
+```js
+parts: [{ id: "t1", type: "temp", pins: ["c24", "c25", "c26"] }],
+inputs: [{ type: "slider", part: "t1", gpio: 4, label: "🌡️ อุณหภูมิ", min: 0, max: 50, value: 25, unit: "°C",
+           toAnalog: (c) => (c * 0.01 / 3.3) * 4095, toPart: (c) => c }],
+```
+
+> เคล็ดลับประสิทธิภาพ: ใช้วัสดุร่วมกันผ่าน `material()` และใช้ `InstancedMesh` เมื่อมีชิ้นซ้ำจำนวนมาก (ดูขา ESP32 และรูเบรดบอร์ดเป็นตัวอย่าง)
+
+---
+
+## 7. ความก้าวหน้าและไฟล์ JSON
+
+- ความก้าวหน้าเก็บใน `localStorage` ของเบราว์เซอร์เครื่องนั้น (key `esp32lab.progress.v1`) — ล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง ความก้าวหน้าจะหาย
+- หน้าแรกมีช่องกรอก **ชื่อ–นามสกุล** และ **รหัสนักศึกษา** ปุ่ม **ส่งออกผลเป็นไฟล์ JSON** (ต้องกรอกทั้งสองช่อง) และ **รีเซ็ตความก้าวหน้า**
+- ชื่อไฟล์: `esp32lab-<รหัสนักศึกษา>-<วันที่>.json`
+
+ตัวอย่างไฟล์ที่นักศึกษาส่ง:
+
+```json
+{
+  "app": "TRU ESP32 Lab",
+  "format": "esp32lab-progress",
+  "formatVersion": 1,
+  "exportedAt": "2026-11-08T04:44:09.644Z",
+  "student": { "name": "สมชาย ใจดี", "studentId": "6612345678" },
+  "summary": { "lessonsTotal": 13, "lessonsPassed": 5, "lessonsStarted": 1, "percent": 38 },
+  "lessons": [
+    {
+      "id": "05", "title": "ไฟกะพริบ", "status": "passed",
+      "tabsVisited": ["principle", "wiring", "code", "sim", "quiz"],
+      "quizBest": 100, "quizAttempts": 2,
+      "quizHistory": [{ "at": "2026-11-08T04:44:03Z", "score": 60 }, { "at": "2026-11-08T04:44:05Z", "score": 100 }],
+      "passedAt": "2026-11-08T04:44:05Z", "lastOpenedAt": "2026-11-08T04:44:09Z"
+    }
+  ]
+}
+```
+
+`status`: `passed` (ผ่านแบบทดสอบ) · `started` (เปิดบทแล้ว) · `not-started`
+
+> **ข้อจำกัด:** เว็บไม่มี backend ข้อมูลและเฉลยอยู่ฝั่งผู้เรียนทั้งหมด ผู้ที่มีความรู้ด้านเว็บสามารถแก้ไขผลได้ จึงเหมาะกับการติดตามการเรียนรู้ ไม่ใช่การสอบวัดผลอย่างเป็นทางการ
+
+---
+
+## 8. เบราว์เซอร์ที่รองรับและประสิทธิภาพ
+
+| เบราว์เซอร์ | รุ่นขั้นต่ำ |
+|---|---|
+| Chrome / Edge (Windows, Android) | 89+ |
+| Safari (macOS, iPhone, iPad) | 16.4+ (iOS 16.4) |
+| Firefox | 108+ |
+
+ฉาก 3 มิติต้องใช้ WebGL และ import map ถ้าเบราว์เซอร์เก่ากว่านี้จะขึ้นข้อความเตือน ส่วนเนื้อหา โค้ด และแบบทดสอบยังใช้ได้
+
+**การออกแบบเพื่อมือถือ**
+
+- เรนเดอร์เฉพาะตอนฉากเปลี่ยน (หมุนกล้อง / LED เปลี่ยน / มีแอนิเมชัน) ตอนนิ่งไม่ใช้ GPU
+- หยุดเรนเดอร์และหยุดการจำลองเมื่อเลื่อนฉากออกนอกจอ สลับแท็บบทเรียน หรือสลับแอป
+- จำกัด pixel ratio ที่ 1.5 บนอุปกรณ์จอสัมผัส (2 บนเดสก์ท็อป) และไม่ใช้ shadow map
+- โหลด Three.js เฉพาะตอนเปิดแท็บ 3 มิติ / เครื่องมือบอร์ด 3 มิติ หน้าอื่นเปิดเร็ว
+- ฉากใหญ่ที่สุด (บทที่ 13) ใช้ประมาณ 150 draw call / 45,000 สามเหลี่ยม
+
+---
+
+## 9. แก้ปัญหาที่พบบ่อย
+
+| อาการ | สาเหตุ / วิธีแก้ |
+|---|---|
+| หน้าเว็บว่าง / ขึ้นแถบแดง "ต้องเปิดผ่านเว็บเซิร์ฟเวอร์" | เปิดไฟล์ด้วยการดับเบิลคลิก (`file://`) — ให้รัน `python -m http.server` ตามหัวข้อ 1 |
+| แก้ไฟล์บทเรียนแล้วหน้าเว็บไม่เปลี่ยน | เบราว์เซอร์จำไฟล์เก่า กด `Ctrl + Shift + R` / `Cmd + Shift + R` |
+| บทเรียนขึ้น 🔒 | ต้องผ่านแบบทดสอบบทก่อนหน้า หรือปิดการล็อกที่ `lockLessons` |
+| ไม่มีเสียงในบท Piezo | เบราว์เซอร์อนุญาตเสียงหลังผู้ใช้กดปุ่มเท่านั้น กด ▶ รัน แล้วตรวจปุ่ม 🔊 และเสียงของเครื่อง / iPhone ปิดโหมดเงียบ |
+| ฉาก 3 มิติไม่ขึ้น | เปิด `chrome://gpu` ตรวจว่า WebGL เปิดอยู่ หรืออัปเดตเบราว์เซอร์ |
+| ลากฉาก 3 มิติแล้วหน้าเว็บไม่เลื่อน | ตั้งใจให้นิ้วบนฉากใช้หมุนกล้อง ให้เลื่อนหน้าโดยแตะนอกฉาก |
+| หาไฟล์ JSON ที่ส่งออกบน iPhone ไม่เจอ | Safari จะถามว่าจะดาวน์โหลดหรือไม่ กด "ดาวน์โหลด" แล้วดูไฟล์ในแอป Files → Downloads |
+
+---
+
+## 10. สัญญาอนุญาต
+
+- **Three.js** r187 — MIT License (`vendor/three/LICENSE`)
+- **IBM Plex Sans Thai / IBM Plex Mono** — SIL Open Font License 1.1 (`assets/fonts/OFL-LICENSE.txt`)
+- เนื้อหาบทเรียน โค้ด และโมเดล 3 มิติในโปรเจกต์นี้เขียนขึ้นใหม่ทั้งหมด — ผู้สอนกำหนดสัญญาอนุญาตเองได้ เช่น ใส่ไฟล์ `LICENSE` แบบ CC BY 4.0 (เนื้อหา) และ MIT (โค้ด)

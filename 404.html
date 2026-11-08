@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ไม่พบหน้านี้ · TRU ESP32 Lab</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
+      font: 16px/1.7 "IBM Plex Sans Thai", system-ui, sans-serif; background: #f4f6f8; color: #16202a; padding: 16px; }
+    @media (prefers-color-scheme: dark) { body { background: #0e1217; color: #e6ebf0; } }
+    a { display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 8px; background: #0b7a80; color: #fff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="font-size:3rem">🔌</div>
+    <h1>ไม่พบหน้านี้</h1>
+    <p>ลิงก์อาจพิมพ์ผิด หรือหน้าถูกย้ายไปแล้ว</p>
+    <a id="home" href="/">กลับหน้าแรก</a>
+  </main>
+  <script>
+    // GitHub Pages แบบ project site อยู่ใต้ /ชื่อ-repo/ จึงคำนวณหน้าแรกจาก path
+    var seg = location.pathname.split("/").filter(Boolean);
+    if (location.hostname.endsWith("github.io") && seg.length) document.getElementById("home").href = "/" + seg[0] + "/";
+  </script>
+</body>
+</html>

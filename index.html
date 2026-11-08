@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TRU ESP32 Lab</title>
+  <meta name="description" content="บทเรียน ESP32 ภาษาไทย แบบลงมือทำ พร้อมโมเดล 3 มิติและการจำลองวงจร">
+  <meta name="theme-color" content="#0b7a80">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/main.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./">
+        <img class="brand-logo" src="assets/favicon.svg" alt="" width="30" height="30">
+        <span class="brand-name" data-site-name>TRU ESP32 Lab</span>
+      </a>
+      <span class="header-spacer"></span>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="สลับธีม"></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">// ESP32 · Arduino · 3D</div>
+          <h1>เรียน ESP32 แบบเห็นวงจรจริงใน 3 มิติ</h1>
+          <p class="hero-lead" data-site-tagline>เรียน ESP32 แบบลงมือทำ ผ่านโมเดล 3 มิติและการจำลองวงจร</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><b id="stat-lessons">–</b><span>บทเรียน</span></div>
+            <div class="hero-stat"><b id="stat-cats">–</b><span>หมวด</span></div>
+            <div class="hero-stat"><b>6</b><span>เครื่องมือโต้ตอบ</span></div>
+          </div>
+          <p style="margin-top:20px">
+            <a class="btn btn-primary" id="continue-btn" href="lesson.html?id=01">เริ่มเรียน →</a>
+          </p>
+        </div>
+
+        <aside class="card panel progress-card" aria-labelledby="progress-title">
+          <h2 id="progress-title">ความก้าวหน้าของฉัน</h2>
+          <p class="small muted" style="margin:0">บันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น — ส่งออกเป็นไฟล์เพื่อส่งอาจารย์</p>
+          <div class="progress-summary">
+            <span><span class="big" id="progress-percent">0%</span></span>
+            <span class="small muted" id="progress-text">ผ่าน 0 จาก 0 บท</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="student-fields">
+            <div class="field">
+              <label for="student-name">ชื่อ–นามสกุล</label>
+              <input class="input" id="student-name" autocomplete="name" placeholder="เช่น สมชาย ใจดี">
+            </div>
+            <div class="field">
+              <label for="student-id">รหัสนักศึกษา</label>
+              <input class="input" id="student-id" inputmode="numeric" autocomplete="off" placeholder="เช่น 6612345678">
+            </div>
+          </div>
+          <div class="progress-actions">
+            <button class="btn btn-primary" type="button" id="export-btn">⬇ ส่งออกผลเป็นไฟล์ JSON</button>
+            <button class="btn btn-danger" type="button" id="reset-btn">↺ รีเซ็ตความก้าวหน้า</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section container" aria-labelledby="tools-title">
+      <div class="section-head">
+        <h2 id="tools-title">เครื่องมือโต้ตอบ</h2>
+        <p>ทดลองหลักการก่อนลงมือต่อวงจรจริง</p>
+      </div>
+      <div class="tool-grid" id="tool-grid"></div>
+    </section>
+
+    <section class="section container" aria-labelledby="lessons-title">
+      <div class="section-head">
+        <h2 id="lessons-title">บทเรียน</h2>
+        <p>เรียงตามลำดับที่แนะนำ แต่ละบทมี 5 แท็บ: หลักการ · ต่อวงจร · โค้ด · จำลอง 3 มิติ · ทดสอบ</p>
+      </div>
+      <div id="lesson-list">
+        <div class="skeleton" style="height:120px"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" >
+      © <span data-year></span> <span data-site-name>TRU ESP32 Lab</span> · สื่อการสอนแบบเปิด ใช้งานออฟไลน์ได้
+    </div>
+  </footer>
+
+  <script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

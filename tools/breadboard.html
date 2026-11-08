@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>เบรดบอร์ด · TRU ESP32 Lab</title>
+  <meta name="theme-color" content="#0b7a80">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../">
+        <img class="brand-logo" src="../assets/favicon.svg" alt="" width="30" height="30">
+        <span class="brand-name" data-site-name>TRU ESP32 Lab</span>
+      </a>
+      <span class="header-spacer"></span>
+      <a class="btn btn-ghost btn-sm" href="../">← หน้าแรก</a>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="สลับธีม"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="lesson-hero">
+      <nav class="breadcrumb" aria-label="ตำแหน่ง">
+        <a href="../">หน้าแรก</a><span aria-hidden="true">›</span><span>เครื่องมือ</span>
+      </nav>
+      <h1>เบรดบอร์ด</h1>
+      <p class="lesson-subtitle">แตะรูเพื่อดูว่ารูไหนต่อถึงกัน แตะรูที่สองเพื่อตรวจว่าสองรูเชื่อมกันหรือไม่</p>
+    </section>
+    <div id="tool"><div class="skeleton" style="height:320px"></div></div>
+    <section class="section">
+      <h2 style="font-size:1rem">เครื่องมืออื่น</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="chip" href="ohm.html">กฎของโอห์ม</a> <a class="chip" href="resistor.html">อ่านแถบสีตัวต้านทาน</a> <a class="chip" href="breadboard.html">เบรดบอร์ด</a> <a class="chip" href="led-resistor.html">คำนวณตัวต้านทานของ LED</a> <a class="chip" href="pwm.html">PWM และ Duty Cycle</a> <a class="chip" href="board3d.html">บอร์ด ESP32 3 มิติ</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© <span data-year></span> <span data-site-name>TRU ESP32 Lab</span></div>
+  </footer>
+
+  <script type="module">
+    import { initChrome } from "../js/ui.js";
+    import { mount } from "../js/tools/breadboard.js";
+    initChrome();
+    mount(document.getElementById("tool"));
+  </script>
+</body>
+</html>
