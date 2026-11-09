@@ -6,7 +6,7 @@
 // =============================================================
 export default {
   id: "xx",                 // ต้องตรงกับ id ใน index.js
-  category: "led",          // start | basic | led | input | sound | project (ดู CATEGORIES ใน index.js)
+  category: "led",          // start | basic | led | input | sound | prog | display | sensor | iot | project (ดู CATEGORIES ใน index.js)
   title: "ชื่อบท",
   subtitle: "คำอธิบายสั้น 1 บรรทัด แสดงบนการ์ดหน้าแรก",
   icon: "💡",               // อีโมจิ 1 ตัว
@@ -64,7 +64,7 @@ void loop() {
     camera: { position: [6, 88, 92], target: [4, -2, 0] },
     watch: [2],                                // ขา GPIO ที่แสดงสถานะใต้ฉาก
     circuit: {
-      breadboard: { rows: 30 },
+      breadboard: { rows: 30 },                // count: 2 = เบรดบอร์ด 2 แผ่น ใช้ขาได้ทั้งสองฝั่ง (ชื่อรู "1:g16", "2:c19")
       board: { row: 5 },                       // ขาแรกของ ESP32 (ฝั่งเสาอากาศ) เสียบแถว 5 → ขา D2 อยู่แถว 16, GND (ขวา) แถว 18
       parts: [                                 // ชนิดที่รองรับ: ดู PLACERS ใน js/engine/sim-scene.js
         { id: "r1", type: "resistor", ohms: 220, from: "c25", to: "c29" },
@@ -81,6 +81,7 @@ void loop() {
     // line = เลขบรรทัดในโค้ด, action(sim) = สิ่งที่บรรทัดนั้นทำ, delay = ms ของ delay()
     // action คืนค่า "ชื่อ label" ได้ เพื่อกระโดดไปขั้นที่มี label นั้น (ใช้ทำ if/else)
     script: {
+      // lineTime: 20,                         // ใส่เมื่อโค้ดใช้ millis() โดยไม่มี delay() (ms ของบอร์ดต่อบรรทัด)
       setup: [
         { line: 2, action: (sim) => sim.pinMode(2, sim.OUTPUT) },
       ],

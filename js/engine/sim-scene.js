@@ -17,7 +17,8 @@ import * as THREE from "three";
 import {
   createBreadboard, createESP32DevKit, createLED, createResistor, createWire,
   createSoftShadow, createPushButton, createPotentiometer, createLDR, createTouchPad,
-  createPiezo, createServo, createUltrasonic, createLCD, ESP32_DIMS,
+  createPiezo, createServo, createUltrasonic, createLCD, createRGBLed, createOLED,
+  createDHT22, createSoilSensor, createRelay, createPIR, createKeypad, createRC522, createRouter, ESP32_DIMS,
 } from "./parts.js";
 
 // ชนิดชิ้นส่วนที่วางบนเบรดบอร์ดได้ — เพิ่มชนิดใหม่ที่นี่ (ดู README)
@@ -29,16 +30,49 @@ export const PLACERS = {
   // VR 3 ขา: pins = [ขา 1, ขากลาง, ขา 3]
   pot: (p, bb) => createPotentiometer({ id: p.id, label: p.label, legs: p.pins.map((h) => bb.hole(h)) }),
   ldr: (p, bb) => createLDR({ id: p.id, a: bb.hole(p.from), b: bb.hole(p.to) }),
+  // LED RGB แคโทดร่วม 4 ขา: pins = [R, ขาร่วม (−, ยาวสุด), G, B], gpio = { r, g, b }
+  rgb: (p, bb) => createRGBLed({ id: p.id, legs: p.pins.map((h) => bb.hole(h)) }),
   touchpad: (p, bb) => createTouchPad({ id: p.id, at: bb.hole(p.at) }),
   piezo: (p, bb) => createPiezo({ id: p.id, a: bb.hole(p.plus), b: bb.hole(p.minus) }),
   // HC-SR04: pins = [VCC, TRIG, ECHO, GND] เรียงต่อกันในแนวแถว
   ultrasonic: (p, bb) => createUltrasonic({ id: p.id, pins: p.pins.map((h) => bb.hole(h)), distance: p.distance }),
   // LCD 16×2 I²C: pins = [GND, VCC, SDA, SCL] เรียงต่อกันในแนวแถว
   lcd: (p, bb) => createLCD({ id: p.id, pins: p.pins.map((h) => bb.hole(h)) }),
+  // OLED 128×64 I²C: pins = [GND, VCC, SCL, SDA] เรียงต่อกันในแนวแถว
+  oled: (p, bb) => createOLED({ id: p.id, pins: p.pins.map((h) => bb.hole(h)) }),
+  // DHT22: pins = [VCC, DATA, NC, GND] เรียงต่อกันในแนวแถว
+  dht: (p, bb) => createDHT22({ id: p.id, pins: p.pins.map((h) => bb.hole(h)) }),
+  // เซนเซอร์ดินในกระถาง: วางหน้าเบรดบอร์ด — pins = [GND, VCC, AOUT]
+  soil: (p, bb) => createSoilSensor({
+    id: p.id, pins: p.pins.map((h) => bb.hole(h)),
+    at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.frontZ + (p.at?.front ?? 60)),
+  }),
+  // รีเลย์ + หลอดไฟ: วางหน้าเบรดบอร์ด — pins = [IN, VCC, GND], gpio, activeLow (ค่าเริ่มต้น true)
+  relay: (p, bb) => createRelay({
+    id: p.id, pins: p.pins.map((h) => bb.hole(h)),
+    at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.frontZ + (p.at?.front ?? 50)),
+  }),
+  // PIR: pins = [VCC, OUT, GND] เรียงต่อกันในแนวแถว
+  pir: (p, bb) => createPIR({ id: p.id, pins: p.pins.map((h) => bb.hole(h)) }),
+  // Keypad 4×4 บนโต๊ะหน้าเบรดบอร์ด: pins = [R1, R2, R3, R4, C1, C2, C3, C4]
+  keypad: (p, bb) => createKeypad({
+    id: p.id, pins: p.pins.map((h) => bb.hole(h)),
+    at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.frontZ + (p.at?.front ?? 75)),
+  }),
+  // RFID RC522 บนโต๊ะหน้าเบรดบอร์ด: pins = [SDA, SCK, MOSI, MISO, IRQ, GND, RST, 3.3V]
+  rc522: (p, bb) => createRC522({
+    id: p.id, pins: p.pins.map((h) => bb.hole(h)),
+    at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.frontZ + (p.at?.front ?? 45)),
+  }),
+  // เราเตอร์ Wi-Fi: วางหลังเบรดบอร์ด at: { row, back } ไม่ต้องต่อสาย
+  router: (p, bb) => createRouter({
+    id: p.id, cloud: p.cloud,
+    at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.backZ - (p.at?.back ?? 50)),
+  }),
   // Servo: ตัวตั้งอยู่หน้าเบรดบอร์ด ตรงแถว at.row ห่างออกมา at.front มม. — pins = [GND, VCC, SIG]
   servo: (p, bb) => createServo({
     id: p.id, bin: p.bin, pins: p.pins.map((h) => bb.hole(h)),
-    at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.zOfCol("j") + (p.at?.front ?? 40)),
+    at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.frontZ + (p.at?.front ?? 40)),
   }),
 };
 
@@ -48,9 +82,41 @@ export function buildCircuit(view, circuit) {
   const items = new Map();
 
   // ---------- เบรดบอร์ด ----------
-  const bb = createBreadboard({ rows: circuit.breadboard?.rows ?? 30 });
-  root.add(bb.object);
-  items.set("bb", bb);
+  // count: 2 = เบรดบอร์ด 2 แผ่นวางชิดกัน บอร์ดคร่อมกลาง: แถวขวา (D23…3V3) เสียบคอลัมน์ j ของแผ่น 1
+  //            แถวซ้าย (EN…VIN) เสียบคอลัมน์ a ของแผ่น 2 → เหลือรูว่างฝั่งละ 4 รู (แผ่น 1: f–i, แผ่น 2: b–e)
+  //            ชื่อรูขึ้นต้นด้วย "1:" หรือ "2:" เช่น "1:g16", "2:c19", "2:J-:20"
+  const rows = circuit.breadboard?.rows ?? 30;
+  const dual = (circuit.breadboard?.count ?? 1) === 2;
+  const bb1 = createBreadboard({ rows, id: "bb" });
+  root.add(bb1.object);
+  items.set("bb", bb1);
+  let bb2 = null;
+  const P = 2.54;
+  if (dual) {
+    const off = 5.5 * P + 5 * P;               // ระยะจากกึ่งกลางเบรดบอร์ดถึงแถวขาบอร์ด (j หรือ a) = 26.67 มม.
+    bb1.object.position.z = -off;
+    bb2 = createBreadboard({ rows, id: "bb2" });
+    bb2.object.position.z = off;
+    root.add(bb2.object);
+    items.set("bb2", bb2);
+  }
+  /** ตัวแปลงชื่อรู → ตำแหน่งในพิกัดของวงจร (รองรับ 1 และ 2 แผ่น) */
+  const bb = {
+    rows,
+    dual,
+    hole(ref) {
+      const m = /^([12]):(.+)$/.exec(ref);
+      const which = m?.[1] === "2" ? bb2 : bb1;
+      if (!which) throw new Error(`รู "${ref}" อ้างถึงเบรดบอร์ดแผ่นที่ 2 แต่วงจรนี้มีแผ่นเดียว (ตั้ง breadboard.count: 2)`);
+      return which.hole(m ? m[2] : ref).add(which.object.position);
+    },
+    xOfRow: (r) => bb1.xOfRow(r),
+    zOfCol: (c) => bb1.zOfCol(c) + bb1.object.position.z,
+    /** ขอบหน้าสุดของเบรดบอร์ด (ใช้วางชิ้นส่วนนอกบอร์ด เช่น เซอร์โว) */
+    frontZ: (dual ? bb2 : bb1).zOfCol("j") + (dual ? bb2 : bb1).object.position.z,
+    /** ขอบหลังสุดของเบรดบอร์ด */
+    backZ: bb1.zOfCol("a") + bb1.object.position.z,
+  };
 
   // ---------- ESP32 คร่อมเบรดบอร์ด ----------
   const board = createESP32DevKit();
@@ -62,7 +128,7 @@ export function buildCircuit(view, circuit) {
   board.object.position.set(
     flip ? bb.xOfRow(startRow) + 14 * D.pitch + D.pinX0 : bb.xOfRow(startRow) - D.pinX0,
     D.thickness / 2 + 2.5,                       // ฐานพลาสติกหัวเข็มวางบนผิวเบรดบอร์ด
-    (bb.zOfCol("b") + bb.zOfCol("j")) / 2,
+    dual ? 0 : (bb.zOfCol("b") + bb.zOfCol("j")) / 2,
   );
   if (flip) board.object.rotation.y = Math.PI;
   root.add(board.object);
@@ -84,8 +150,12 @@ export function buildCircuit(view, circuit) {
     items.set(w.id, wire);
   }
 
-  root.add(createSoftShadow(bb.rows * 2.54 + 30, 75, { y: -8.6, opacity: 0.25 }));
+  root.add(createSoftShadow(bb.rows * 2.54 + 30, dual ? 130 : 75, { y: -8.6, opacity: 0.25 }));
   view.add(root);
+  // ให้เราเตอร์รู้ตำแหน่งเสาอากาศบนบอร์ด
+  board.object.updateMatrix();
+  const antenna = new THREE.Vector3(-23, 4, 0).applyMatrix4(board.object.matrix);
+  for (const it of items.values()) if (it.kind === "router") it.linkTo(antenna);
   for (const it of items.values()) it.pickables?.forEach(({ mesh, info }) => view.registerPickable(mesh, info));
 
   // ---------- ชิ้นส่วนที่เคลื่อนไหว (piezo, servo) ----------
@@ -117,17 +187,24 @@ export function buildCircuit(view, circuit) {
   }
 
   return {
-    root, items, board, breadboard: bb,
+    root, items, board, breadboard: bb1, breadboards: dual ? [bb1, bb2] : [bb1], holes: bb,
 
     /** สะท้อนสถานะขาจาก simulator ไปยังฉาก */
-    applyPin(gpio, level) {
+    applyPin(gpio, level, state) {
+      let clicked = false;
       for (const it of items.values()) {
+        if (it.kind === "relay" && it.def?.gpio === gpio) {
+          const active = state?.mode === "OUTPUT" && (it.def.activeLow === false ? level > 0.5 : level < 0.5);
+          if (it.setEnergized(active)) clicked = true;
+        }
         // brightness: ความสว่างสัมพัทธ์ (เช่น LED ที่ต่อตัวต้านทานค่าสูงจะหรี่กว่า)
         if (it.kind === "led" && it.def?.gpio === gpio) it.setLevel(level * (it.def.brightness ?? 1));
+        if (it.kind === "rgb") for (const ch of ["r", "g", "b"]) if (it.def?.gpio?.[ch] === gpio) it.setChannel(ch, level);
       }
       if (gpio === 2) board.setOnboardLed(level);
       for (const f of flows) if (f.gpio === gpio) f.level = level * (f.scale ?? 1);
       updateAnimator();
+      return clicked;
     },
 
     setFlowEnabled(on) { flowEnabled = on; updateAnimator(); },
@@ -144,6 +221,26 @@ export function buildCircuit(view, circuit) {
     /** ข้อความบนจอ LCD จาก lcdPrint() */
     applyLcd(state) {
       for (const it of items.values()) if (it.kind === "lcd") { it.setText(state.lines); it.setBacklight(state.backlight !== false); }
+      view.requestRender();
+    },
+
+    /** สถานะเครือข่าย: คลื่นจากเราเตอร์ */
+    applyNet(st) {
+      for (const it of items.values()) if (it.kind === "router") {
+        it.setRouterOn(st.routerOn);
+        it.setLink(st.connected);
+        if (st.connected) kick(it);
+      }
+      view.requestRender();
+    },
+    /** แพ็กเก็ตข้อมูลวิ่งระหว่างเราเตอร์กับบอร์ด */
+    applyPacket(dir, lost = false) {
+      for (const it of items.values()) if (it.kind === "router") { it.sendPacket(dir !== "out", lost); kick(it); }
+    },
+
+    /** ภาพบนจอ OLED จาก oledDisplay() */
+    applyOled(ops) {
+      for (const it of items.values()) if (it.kind === "oled") it.render(ops);
       view.requestRender();
     },
 

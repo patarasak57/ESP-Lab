@@ -1300,3 +1300,575 @@ export function createLCD(o = {}) {
     setBacklight(on) { backlight = !!on; draw(); },
   };
 }
+
+// =============================================================
+// LED RGB แบบแคโทดร่วม 4 ขา — legs = [R, K (ร่วม, ยาวสุด), G, B]
+// setChannel("r" | "g" | "b", 0–1) ผสมสีให้อัตโนมัติ เช่น แดง + เขียว = เหลือง
+// =============================================================
+export function createRGBLed(o = {}) {
+  const legs = o.legs;
+  const g = new THREE.Group();
+  g.name = "RGB LED";
+  const baseY = 5.5;
+  const cx = (legs[0].x + legs[3].x) / 2, cz = (legs[0].z + legs[3].z) / 2;
+  legs.forEach((p, i) => {
+    const len = baseY + 2 + (i === 1 ? 0.8 : 0);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, len, 6), material("silver"));
+    leg.position.set(p.x, len / 2 - 2, p.z);
+    g.add(leg);
+    const dx = cx - p.x, dz = cz - p.z;
+    if (Math.hypot(dx, dz) > 0.2) {
+      const bar = box(Math.hypot(dx, dz) * 0.75, 0.4, 0.45, "silver", p.x + dx * 0.37, baseY - 0.3, p.z + dz * 0.37);
+      bar.rotation.y = -Math.atan2(dz, dx);
+      g.add(bar);
+    }
+  });
+  const epoxy = new THREE.MeshPhysicalMaterial({
+    color: 0xf2f2f2, transparent: true, opacity: 0.88, roughness: 0.55, emissive: 0x000000, emissiveIntensity: 1, clearcoat: 0.6,
+  });
+  const flange = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.9, 1, 24), epoxy);
+  flange.position.set(cx, baseY + 0.5, cz);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 5, 24), epoxy);
+  body.position.set(cx, baseY + 3.5, cz);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), epoxy);
+  dome.position.set(cx, baseY + 6, cz);
+  g.add(flange, body, dome);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: getGlowTexture(), color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  glow.position.set(cx, baseY + 4.5, cz);
+  glow.scale.setScalar(20);
+  g.add(glow);
+  const light = new THREE.PointLight(0xffffff, 0, 45, 2);
+  light.position.set(cx, baseY + 5, cz);
+  g.add(light);
+  const hit = hitBox(Math.abs(legs[3].x - legs[0].x) + 6, baseY + 9, 7, cx, (baseY + 7) / 2, cz);
+  g.add(hit);
+  const lv = { r: 0, g: 0, b: 0 };
+  const col = new THREE.Color();
+  function apply() {
+    const m = Math.max(lv.r, lv.g, lv.b);
+    col.setRGB(lv.r, lv.g * 0.85, lv.b);
+    epoxy.emissive.copy(col).multiplyScalar(2.2);
+    epoxy.color.setRGB(0.95 - m * 0.3 + lv.r * 0.3, 0.95 - m * 0.3 + lv.g * 0.3, 0.95 - m * 0.3 + lv.b * 0.3);
+    glow.material.color.copy(col);
+    glow.material.opacity = m * 0.85;
+    light.color.copy(col);
+    light.intensity = m * 900;
+  }
+  return {
+    kind: "rgb",
+    object: g,
+    pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "rgb", part: "rgb", priority: 4,
+      title: "LED RGB (แคโทดร่วม)",
+      desc: "LED 3 สีในตัวเดียว ขายาวที่สุดคือขาร่วม (−) ต่อ GND อีก 3 ขาคือ แดง เขียว น้ำเงิน แต่ละขาต้องมีตัวต้านทานของตัวเอง เปิดหลายสีพร้อมกันจะได้สีผสม เช่น แดง + เขียว = เหลือง" } }],
+    setChannel(ch, v) { lv[ch] = Math.max(0, Math.min(1, v)); apply(); },
+    get levels() { return { ...lv }; },
+  };
+}
+
+// =============================================================
+// จอ OLED 0.96" 128×64 (SSD1306, I²C) — pins = [GND, VCC, SCL, SDA] เรียงในแนวแถว หน้าจอหันไปทาง +z
+// render(ops) วาดภาพจากรายการคำสั่ง (text / rect / line / circle) แบบพิกเซลขาวดำจริง
+// =============================================================
+export function createOLED(o = {}) {
+  const pins = o.pins;
+  const g = new THREE.Group();
+  g.name = "OLED 128x64";
+  const cx = (pins[0].x + pins[3].x) / 2, cz = pins[0].z;
+  for (const p of pins) g.add(box(0.64, 7, 0.64, "gold", p.x, 1.5, p.z));
+  g.add(box(10.2, 2.5, 2.5, "plastic", cx, 3.5, cz));
+  const W = 27, H = 28, y0 = 5;
+  g.add(box(W, H, 1.6, new THREE.MeshStandardMaterial({ color: 0x1b3d8f, roughness: 0.55 }), cx, y0 + H / 2, cz));
+  g.add(box(25, 15, 1.2, new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.2, metalness: 0.2 }), cx, y0 + H / 2 + 1, cz + 1.3));
+  // ป้ายขาบน PCB
+  const lc = document.createElement("canvas");
+  lc.width = 270; lc.height = 40;
+  const lk = lc.getContext("2d");
+  lk.fillStyle = "#fff"; lk.font = "bold 10px monospace"; lk.textAlign = "center";
+  ["GND", "VCC", "SCL", "SDA"].forEach((t, i) => lk.fillText(t, 135 + (i - 1.5) * 25.4 * (pins[3].x > pins[0].x ? 1 : -1), 28));
+  const lt = new THREE.CanvasTexture(lc);
+  const lbl = new THREE.Mesh(new THREE.PlaneGeometry(27, 4), new THREE.MeshBasicMaterial({ map: lt, transparent: true }));
+  lbl.position.set(cx, y0 + 3, cz + 0.85);
+  g.add(lbl);
+
+  // หน้าจอพิกเซล 128×64
+  const cv = document.createElement("canvas");
+  cv.width = 128; cv.height = 64;
+  const k = cv.getContext("2d", { willReadFrequently: true });
+  const tex = new THREE.CanvasTexture(cv);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(22, 11), new THREE.MeshBasicMaterial({ map: tex }));
+  screen.position.set(cx, y0 + H / 2 + 1, cz + 1.95);
+  g.add(screen);
+  const PIX = [150, 220, 255]; // สีพิกเซลติด (ฟ้าอมขาว)
+
+  function render(ops = []) {
+    k.fillStyle = "#000"; k.fillRect(0, 0, 128, 64);
+    k.fillStyle = "#fff"; k.strokeStyle = "#fff"; k.lineWidth = 1;
+    k.textBaseline = "top";
+    for (const op of ops) {
+      if (op.t === "text") {
+        k.font = `${7 * op.size}px "IBM Plex Mono", monospace`;
+        [...op.s].forEach((ch, i) => k.fillText(ch, op.x + i * 6 * op.size, op.y + 0.5 * op.size));
+      } else if (op.t === "rect") {
+        if (op.fill) k.fillRect(op.x, op.y, op.w, op.h);
+        else k.strokeRect(op.x + 0.5, op.y + 0.5, op.w - 1, op.h - 1);
+      } else if (op.t === "line") {
+        k.beginPath(); k.moveTo(op.x0 + 0.5, op.y0 + 0.5); k.lineTo(op.x1 + 0.5, op.y1 + 0.5); k.stroke();
+      } else if (op.t === "circle") {
+        k.beginPath(); k.arc(op.x + 0.5, op.y + 0.5, op.r, 0, Math.PI * 2);
+        op.fill ? k.fill() : k.stroke();
+      }
+    }
+    // ตัดเป็นขาวดำจริง (ไม่มีเทา) แบบจอ OLED
+    const img = k.getImageData(0, 0, 128, 64);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const on = d[i] > 110;
+      d[i] = on ? PIX[0] : 4; d[i + 1] = on ? PIX[1] : 6; d[i + 2] = on ? PIX[2] : 10; d[i + 3] = 255;
+    }
+    k.putImageData(img, 0, 0);
+    tex.needsUpdate = true;
+  }
+  render([]);
+  const hit = hitBox(W, H, 8, cx, y0 + H / 2, cz + 1);
+  g.add(hit);
+  return {
+    kind: "oled",
+    object: g,
+    pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "oled", part: "oled", priority: 5,
+      title: "จอ OLED 0.96\" 128×64 (SSD1306)",
+      desc: "จอพิกเซลขาวดำ 128 × 64 จุด สว่างในตัวไม่ต้องมีไฟพื้นหลัง ใช้ไฟ 3.3 V ต่อ I²C เพียง 2 สาย (SDA → GPIO 21, SCL → GPIO 22) แอดเดรสมักเป็น 0x3C" } }],
+    render,
+  };
+}
+
+// =============================================================
+// สายหลายเส้นจากตัวอุปกรณ์นอกเบรดบอร์ดมาเสียบรู (ใช้ร่วมกันหลายชิ้นส่วน)
+// =============================================================
+function cableTo(g, start, pins, colors) {
+  pins.forEach((p, i) => {
+    const s = start.clone().add(new THREE.Vector3(i * 1.4, 0, 0));
+    const top = p.clone().setY(p.y + 5.5);
+    const curve = new THREE.CatmullRomCurve3([
+      s, s.clone().lerp(top, 0.3).setY(Math.max(s.y, top.y) + 6),
+      s.clone().lerp(top, 0.7).setY(Math.max(s.y, top.y) + 10),
+      top.clone().add(new THREE.Vector3(0, 5, 0)), top,
+    ]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 36, 0.55, 6, false), new THREE.MeshStandardMaterial({ color: colors[i], roughness: 0.6 })));
+    g.add(box(2.3, 5.5, 2.3, "plastic", p.x, p.y + 2.75, p.z));
+  });
+}
+
+// =============================================================
+// DHT22 — pins = [VCC, DATA, NC, GND] เรียงในแนวแถว ตะแกรงหันไปทาง +z
+// =============================================================
+export function createDHT22(o = {}) {
+  const pins = o.pins;
+  const g = new THREE.Group();
+  g.name = "DHT22";
+  const cx = (pins[0].x + pins[3].x) / 2, cz = pins[0].z;
+  for (const p of pins) g.add(box(0.6, 6, 0.4, "silver", p.x, 1, p.z));
+  const y0 = 3.5, W = 15.1, H = 25, T = 7.7;
+  const cv = document.createElement("canvas");
+  cv.width = 151; cv.height = 250;
+  const k = cv.getContext("2d");
+  k.fillStyle = "#f4f4ef"; k.fillRect(0, 0, 151, 250);
+  k.fillStyle = "#3a3a3a";
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) k.fillRect(18 + c * 20, 16 + r * 19, 12, 11);
+  k.font = "bold 18px monospace"; k.textAlign = "center"; k.fillText("DHT22", 75, 215);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const white = new THREE.MeshStandardMaterial({ color: 0xf0f0ea, roughness: 0.7 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [white, white, white, white, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), white]);
+  body.position.set(cx, y0 + H / 2, cz + 1);
+  g.add(body);
+  const hit = hitBox(W + 2, H + 4, T + 4, cx, y0 + H / 2, cz + 1);
+  g.add(hit);
+  return {
+    kind: "dht",
+    object: g,
+    pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "dht", part: "dht", priority: 5,
+      title: "เซนเซอร์ DHT22 (AM2302)",
+      desc: "วัดอุณหภูมิ −40 ถึง 80 °C (±0.5 °C) และความชื้นสัมพัทธ์ 0–100% (±2–5%) ส่งข้อมูลดิจิทัลผ่านสายเส้นเดียว อ่านได้ไม่เร็วกว่าทุก 2 วินาที ขาจากซ้าย: VCC, DATA, ไม่ใช้, GND" } }],
+  };
+}
+
+// =============================================================
+// เซนเซอร์ความชื้นดินแบบ capacitive ปักในกระถาง — pins = [GND, VCC, AOUT]
+// setValue(0–1): ดินเปียกขึ้น สีเข้มขึ้น ใบไม้เขียวขึ้น
+// =============================================================
+export function createSoilSensor(o = {}) {
+  const at = o.at;
+  const g = new THREE.Group();
+  g.name = "Soil sensor";
+  const potH = 26;
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(20, 15, potH, 32), new THREE.MeshStandardMaterial({ color: 0xb5623a, roughness: 0.8 }));
+  pot.position.set(at.x, at.y + potH / 2, at.z);
+  g.add(pot);
+  const soilMat = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 1 });
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(18.5, 18.5, 1.5, 32), soilMat);
+  soil.position.set(at.x, at.y + potH - 0.2, at.z);
+  g.add(soil);
+  // ต้นไม้เล็ก ๆ
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x6f8f3a, roughness: 0.7 });
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 16, 8), new THREE.MeshStandardMaterial({ color: 0x4f7a34 }));
+  stem.position.set(at.x - 9, at.y + potH + 8, at.z - 3);
+  g.add(stem);
+  for (const [dx, dy, dz, r] of [[-4, 15, 0, 4.2], [4, 12, 1.5, 3.8], [0, 18, -1.5, 3.4]]) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), leafMat);
+    leaf.scale.y = 0.55;
+    leaf.position.set(at.x - 9 + dx, at.y + potH + dy, at.z - 3 + dz);
+    g.add(leaf);
+  }
+  // แผ่นเซนเซอร์ปักดิน
+  const probe = box(14, 32, 1.6, new THREE.MeshStandardMaterial({ color: 0x16181b, roughness: 0.5 }), at.x + 6, at.y + potH + 8, at.z + 2);
+  g.add(probe);
+  g.add(box(10, 6, 2.6, "chip", at.x + 6, at.y + potH + 19, at.z + 3));
+  const start = new THREE.Vector3(at.x + 4, at.y + potH + 24, at.z + 2);
+  cableTo(g, start, o.pins, [0x26282c, 0xd8322a, 0xf2c21b]);
+  const hit = hitBox(42, potH + 30, 42, at.x, at.y + (potH + 30) / 2, at.z);
+  g.add(hit);
+  const dry = new THREE.Color(0xa98a5e), wet = new THREE.Color(0x2e2115);
+  const leafDry = new THREE.Color(0xa59a3f), leafWet = new THREE.Color(0x2f8f3f);
+  return {
+    kind: "soil",
+    object: g,
+    pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "soil", part: "soil", priority: 3,
+      title: "เซนเซอร์ความชื้นดินแบบ capacitive",
+      desc: "วัดความจุไฟฟ้าของดินซึ่งเปลี่ยนตามปริมาณน้ำ ไม่มีโลหะสัมผัสดินจึงไม่ผุกร่อน ให้แรงดันแอนะล็อก: ดินแห้ง = แรงดันสูง, ดินเปียก = แรงดันต่ำ สาย: ดำ GND, แดง VCC 3.3 V, เหลือง AOUT" } }],
+    setValue(v) {
+      soilMat.color.copy(dry).lerp(wet, v);
+      leafMat.color.copy(leafDry).lerp(leafWet, v);
+    },
+  };
+}
+
+// =============================================================
+// โมดูลรีเลย์ 1 ช่อง + หลอดไฟ 5 V และรางถ่าน — pins = [IN, VCC, GND]
+// setEnergized(true): คอยล์ทำงาน ไฟแสดงสถานะติด หลอดสว่าง
+// =============================================================
+export function createRelay(o = {}) {
+  const at = o.at;
+  const g = new THREE.Group();
+  g.name = "Relay module";
+  g.add(box(50, 1.6, 26, new THREE.MeshStandardMaterial({ color: 0x1f4fa8, roughness: 0.6 }), at.x, at.y + 5, at.z));
+  for (const [x, z] of [[-22, -10], [22, -10], [-22, 10], [22, 10]]) g.add(box(2, 5, 2, "silver", at.x + x, at.y + 2.5, at.z + z));
+  // ตัวรีเลย์
+  const coilMat = new THREE.MeshStandardMaterial({ color: 0x2a5fd0, roughness: 0.4 });
+  g.add(box(19, 15.5, 15, coilMat, at.x + 2, at.y + 13.5, at.z));
+  // ขั้วต่อสาย 3 ช่อง (COM, NO, NC)
+  g.add(box(9, 10, 15, new THREE.MeshStandardMaterial({ color: 0x2d6fd0, roughness: 0.5 }), at.x + 20, at.y + 10.5, at.z));
+  // ไฟแสดงสถานะ
+  const ledMat = new THREE.MeshStandardMaterial({ color: 0x552222, emissive: 0xff2222, emissiveIntensity: 0, roughness: 0.3 });
+  g.add(box(2, 1, 1.2, ledMat, at.x - 16, at.y + 6.3, at.z + 8));
+  const start = new THREE.Vector3(at.x - 24, at.y + 7, at.z);
+  cableTo(g, start, o.pins, [0xf08a24, 0xd8322a, 0x26282c]);
+
+  // รางถ่าน + หลอดไฟ (วงจรฝั่งโหลด แยกจาก ESP32)
+  const lampX = at.x + 62;
+  g.add(box(40, 14, 20, material("plastic"), lampX - 6, at.y + 7, at.z + 24));
+  for (const dx of [-14, -2, 10]) {
+    const cell = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 10, 16), new THREE.MeshStandardMaterial({ color: 0xc9a23a, metalness: 0.6, roughness: 0.4 }));
+    cell.rotation.x = Math.PI / 2;
+    cell.position.set(lampX - 6 + dx, at.y + 14, at.z + 24);
+    g.add(cell);
+  }
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(9, 11, 8, 20), material("silver"));
+  base.position.set(lampX, at.y + 4, at.z - 6);
+  g.add(base);
+  const bulbMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f0d8, transparent: true, opacity: 0.75, roughness: 0.15, emissive: 0xffc860, emissiveIntensity: 0, clearcoat: 1 });
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(12, 24, 16), bulbMat);
+  bulb.position.set(lampX, at.y + 19, at.z - 6);
+  g.add(bulb);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: getGlowTexture(), color: 0xffc860, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.position.copy(bulb.position);
+  glow.scale.setScalar(60);
+  g.add(glow);
+  const light = new THREE.PointLight(0xffc860, 0, 140, 2);
+  light.position.copy(bulb.position);
+  g.add(light);
+  // สายฝั่งโหลด
+  const loadWire = (pts, color) => g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 24, 0.7, 6, false), new THREE.MeshStandardMaterial({ color })));
+  loadWire([[at.x + 22, at.y + 15, at.z + 3], [at.x + 34, at.y + 24, at.z + 12], [lampX - 22, at.y + 12, at.z + 24]], 0xd8322a);
+  loadWire([[at.x + 22, at.y + 15, at.z - 3], [at.x + 36, at.y + 22, at.z - 8], [lampX - 9, at.y + 6, at.z - 6]], 0xd8322a);
+  loadWire([[lampX + 9, at.y + 6, at.z - 6], [lampX + 24, at.y + 8, at.z + 8], [lampX + 14, at.y + 9, at.z + 24]], 0x26282c);
+
+  const hit = hitBox(54, 26, 30, at.x, at.y + 12, at.z);
+  g.add(hit);
+  let on = false;
+  return {
+    kind: "relay",
+    object: g,
+    pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "relay", part: "relay", priority: 4,
+      title: "โมดูลรีเลย์ 1 ช่อง",
+      desc: "สวิตช์ไฟฟ้าที่ควบคุมด้วยแรงดันต่ำ คอยล์ดูดหน้าสัมผัสจนได้ยินเสียงคลิก ทำให้ขั้ว COM ต่อกับ NO ฝั่งโหลดแยกทางไฟฟ้าจาก ESP32 โมดูลส่วนใหญ่ทำงานเมื่อขา IN เป็น LOW (active LOW)" } }],
+    get energized() { return on; },
+    /** คืน true เมื่อสถานะเปลี่ยน (ใช้เล่นเสียงคลิก) */
+    setEnergized(v) {
+      const n = !!v;
+      if (n === on) return false;
+      on = n;
+      ledMat.emissiveIntensity = on ? 3 : 0;
+      bulbMat.emissiveIntensity = on ? 2.4 : 0;
+      glow.material.opacity = on ? 0.75 : 0;
+      light.intensity = on ? 3500 : 0;
+      return true;
+    },
+  };
+}
+
+// =============================================================
+// PIR HC-SR501 — pins = [VCC, OUT, GND] เรียงในแนวแถว แผ่น PCB วางนอน โดมอยู่ด้านบน
+// setPressed(true): มีคนเคลื่อนไหว (แสดงหุ่นคนหน้าเซนเซอร์)
+// =============================================================
+export function createPIR(o = {}) {
+  const pins = o.pins;
+  const g = new THREE.Group();
+  g.name = "PIR HC-SR501";
+  const mid = pins[1];
+  const y = 10, cz = mid.z - 10;
+  for (const p of pins) g.add(box(0.64, y + 2, 0.64, "gold", p.x, y / 2 - 1, p.z));
+  g.add(box(32, 1.6, 24, new THREE.MeshStandardMaterial({ color: 0x1d7f43, roughness: 0.6 }), mid.x, y, cz));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(11.5, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshPhysicalMaterial({ color: 0xf6f6f0, roughness: 0.55, clearcoat: 0.4 }));
+  dome.position.set(mid.x, y + 0.8, cz);
+  g.add(dome);
+  // ตัวปรับค่า 2 ตัว
+  for (const dx of [-11, 11]) {
+    const trim = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 2.5, 12), new THREE.MeshStandardMaterial({ color: 0xe9c46a }));
+    trim.position.set(mid.x + dx, y - 2, cz + 7);
+    g.add(trim);
+  }
+  // หุ่นคน
+  const person = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: 0x3f7fd0, roughness: 0.7 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(6, 18, 4, 12), skin);
+  torso.position.y = 17;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(5, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe0ac86, roughness: 0.7 }));
+  head.position.y = 34;
+  person.add(torso, head);
+  person.position.set(mid.x + 4, -8.5, cz + 58);
+  person.visible = false;
+  g.add(person);
+  const hit = hitBox(34, 22, 26, mid.x, y + 6, cz);
+  g.add(hit);
+  const info = {
+    type: "component", id: o.id ?? "pir", part: "pir", priority: 5,
+    title: "เซนเซอร์ตรวจจับการเคลื่อนไหว PIR (HC-SR501)",
+    desc: "จับรังสีอินฟราเรดจากความร้อนร่างกายที่เคลื่อนที่ ขา OUT ให้ 3.3 V (HIGH) เมื่อพบการเคลื่อนไหว ใช้ไฟเลี้ยง 5 V มีตัวปรับระยะและเวลาหน่วง กดค้างที่โดมเพื่อจำลองคนเดินผ่าน",
+    onPress: null,
+  };
+  let on = false;
+  return {
+    kind: "pir",
+    object: g,
+    info,
+    pickables: [{ mesh: hit, info }],
+    get pressed() { return on; },
+    setPressed(v) { on = !!v; person.visible = on; },
+  };
+}
+
+// =============================================================
+// Keypad แบบเมมเบรน 4×4 — pins = [R1, R2, R3, R4, C1, C2, C3, C4], at = ตำแหน่งบนโต๊ะ
+// แต่ละปุ่มกดได้ในฉาก: keys[].info.onPress กำหนดโดย sim-panel
+// =============================================================
+const KEY_LAYOUT = ["1", "2", "3", "A", "4", "5", "6", "B", "7", "8", "9", "C", "*", "0", "#", "D"];
+export function createKeypad(o = {}) {
+  const at = o.at;
+  const g = new THREE.Group();
+  g.name = "Keypad 4x4";
+  const y0 = at.y + 1;
+  g.add(box(69, 1.2, 77, new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.7 }), at.x, y0, at.z));
+  const pickables = [];
+  const keys = KEY_LAYOUT.map((ch, i) => {
+    const c = i % 4, r = (i - c) / 4;
+    const x = at.x + (c - 1.5) * 16.2, z = at.z + (r - 1.5) * 17.5;
+    const letter = c === 3;
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 64;
+    const k = cv.getContext("2d");
+    k.fillStyle = letter ? "#c94f4f" : "#e8e8e4"; k.fillRect(0, 0, 64, 64);
+    k.fillStyle = letter ? "#fff" : "#1b1d21"; k.font = "bold 40px sans-serif"; k.textAlign = "center"; k.textBaseline = "middle";
+    k.fillText(ch, 32, 34);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const side = new THREE.MeshStandardMaterial({ color: letter ? 0x9e3c3c : 0xc9c9c4, roughness: 0.6 });
+    const keyMesh = new THREE.Mesh(new THREE.BoxGeometry(13, 1.6, 13), [side, side, new THREE.MeshBasicMaterial({ map: tex }), side, side, side]);
+    keyMesh.position.set(x, y0 + 1.3, z);
+    g.add(keyMesh);
+    const hit = hitBox(15.5, 4, 16.5, x, y0 + 1.5, z);
+    g.add(hit);
+    const info = {
+      type: "component", id: `key-${ch}`, part: "keypad", priority: 7,
+      title: `ปุ่ม ${ch} บน Keypad`,
+      desc: letter ? "คอลัมน์ที่ 4 (A–D) ไม่ได้ต่อสายในบทนี้ ปุ่มนี้จึงไม่มีผล" : "กดเพื่อส่งตัวอักษรนี้เข้าโปรแกรม",
+      onPress: null,
+    };
+    pickables.push({ mesh: hit, info });
+    return {
+      ch, info, active: !letter,
+      setDown(d) { keyMesh.position.y = y0 + (d ? 0.8 : 1.3); },
+    };
+  });
+  const colors = [0xd8322a, 0xf08a24, 0xf2c21b, 0x2fa84f, 0x2f6fd6, 0x8e4ec6, 0x8a8a8a, 0xeeeeee];
+  cableTo(g, new THREE.Vector3(at.x - 6, y0 + 1, at.z - 38), o.pins, colors);
+  return { kind: "keypad", object: g, pickables, keys };
+}
+
+// =============================================================
+// เครื่องอ่าน RFID RC522 — pins = [SDA, SCK, MOSI, MISO, IRQ, GND, RST, 3.3V], at = ตำแหน่งบนโต๊ะ
+// showCard(สี): แสดงบัตรลอยเหนือเสาอากาศ, hideCard()
+// =============================================================
+export function createRC522(o = {}) {
+  const at = o.at;
+  const g = new THREE.Group();
+  g.name = "RFID RC522";
+  const y = at.y + 6;
+  g.add(box(60, 1.6, 40, new THREE.MeshStandardMaterial({ color: 0x1f5fbf, roughness: 0.55 }), at.x, y, at.z));
+  for (const [x, z] of [[-27, -17], [27, -17], [-27, 17], [27, 17]]) g.add(box(2, 6, 2, "silver", at.x + x, at.y + 3, at.z + z));
+  g.add(box(7, 1, 7, "chip", at.x - 14, y + 1.2, at.z - 12));
+  // ลายเสาอากาศ
+  const cv = document.createElement("canvas");
+  cv.width = 300; cv.height = 200;
+  const k = cv.getContext("2d");
+  k.strokeStyle = "#e4c465"; k.lineWidth = 5;
+  for (let i = 0; i < 4; i++) { k.strokeRect(70 + i * 12, 30 + i * 12, 200 - i * 24, 140 - i * 24); }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const ant = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  ant.rotation.x = -Math.PI / 2;
+  ant.position.set(at.x, y + 0.85, at.z);
+  g.add(ant);
+  cableTo(g, new THREE.Vector3(at.x - 10, y + 1, at.z - 19), o.pins, [0xf2c21b, 0x2f6fd6, 0x2fa84f, 0x8e4ec6, 0x8a8a8a, 0x26282c, 0xf08a24, 0xd8322a]);
+  const cardMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+  const card = new THREE.Mesh(new THREE.BoxGeometry(54, 0.8, 34), cardMat);
+  card.position.set(at.x + 4, y + 18, at.z + 2);
+  card.rotation.z = 0.12;
+  card.visible = false;
+  g.add(card);
+  const hit = hitBox(62, 12, 42, at.x, y + 2, at.z);
+  g.add(hit);
+  return {
+    kind: "rc522",
+    object: g,
+    pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "rc522", part: "rc522", priority: 4,
+      title: "เครื่องอ่าน RFID RC522",
+      desc: "ส่งคลื่นวิทยุ 13.56 MHz ไปกระตุ้นบัตรในระยะราว 3–5 ซม. บัตรไม่มีแบตเตอรี่ ใช้พลังงานจากคลื่นตอบกลับเลข UID สื่อสารกับ ESP32 ผ่าน SPI ใช้ไฟ 3.3 V เท่านั้น" } }],
+    showCard(color) { cardMat.color.set(color); card.visible = true; },
+    hideCard() { card.visible = false; },
+  };
+}
+
+// =============================================================
+// เราเตอร์ Wi-Fi — วางหลังเบรดบอร์ด แสดงวงคลื่นเมื่อเชื่อมต่อ และแพ็กเก็ตวิ่งไป–กลับกับเสาอากาศ ESP32
+// setLink(bool), setRouterOn(bool), sendPacket(), linkTo(Vector3 ตำแหน่งเสาอากาศบนบอร์ด)
+// =============================================================
+export function createRouter(o = {}) {
+  const at = o.at;
+  const g = new THREE.Group();
+  g.name = "Wi-Fi router";
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe6e8ec, roughness: 0.5 });
+  g.add(box(60, 14, 40, bodyMat, at.x, at.y + 7, at.z));
+  for (const dx of [-24, 24]) {
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 34, 10), material("plastic"));
+    ant.position.set(at.x + dx, at.y + 30, at.z - 16);
+    ant.rotation.z = dx < 0 ? 0.12 : -0.12;
+    g.add(ant);
+  }
+  const ledMats = [0, 1, 2].map((i) => {
+    const m = new THREE.MeshStandardMaterial({ color: 0x223322, emissive: 0x22e05a, emissiveIntensity: 0, roughness: 0.4 });
+    g.add(box(3, 1.4, 1, m, at.x - 12 + i * 12, at.y + 8, at.z + 20.3));
+    return m;
+  });
+  // วงคลื่น
+  const rings = [0, 1, 2].map((i) => {
+    const r = new THREE.Mesh(new THREE.TorusGeometry(10, 0.4, 6, 40),
+      new THREE.MeshBasicMaterial({ color: 0x3cc6c9, transparent: true, opacity: 0, depthWrite: false }));
+    r.rotation.x = Math.PI / 2;
+    r.position.set(at.x, at.y + 18, at.z);
+    r.userData.phase = i / 3;
+    g.add(r);
+    return r;
+  });
+  // แพ็กเก็ตข้อมูล
+  const packetMat = new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, depthWrite: false });
+  const lostMat = new THREE.MeshBasicMaterial({ color: 0xe5484d, transparent: true, depthWrite: false });
+  const packets = [0, 1, 2, 3, 4, 5].map(() => {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(1.6, 10, 8), packetMat);
+    p.visible = false;
+    g.add(p);
+    return p;
+  });
+  const hit = hitBox(62, 40, 42, at.x, at.y + 18, at.z);
+  g.add(hit);
+  let linked = false, powered = true, t = 0, target = null;
+  const live = [];
+  const origin = new THREE.Vector3(at.x, at.y + 18, at.z);
+  // ก้อนเมฆ = บริการบนอินเทอร์เน็ต (MQTT broker, ntfy, Google) — แพ็กเก็ตวิ่งผ่านเราเตอร์ไปถึงเมฆ
+  const cloudPos = o.cloud ? new THREE.Vector3(at.x + 62, at.y + 62, at.z - 8) : null;
+  if (cloudPos) {
+    const m = new THREE.MeshStandardMaterial({ color: 0xdfe9f5, roughness: 0.8 });
+    for (const [dx, dy, r] of [[-16, 0, 13], [0, 6, 17], [17, 0, 13], [0, -4, 15]]) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m);
+      s.position.set(cloudPos.x + dx, cloudPos.y + dy, cloudPos.z);
+      g.add(s);
+    }
+  }
+  const b = new THREE.Vector3();
+  function applyLeds() {
+    ledMats[0].emissiveIntensity = powered ? 2 : 0;
+    ledMats[1].emissiveIntensity = powered ? 2 : 0;
+    ledMats[2].emissiveIntensity = powered && linked ? 2.6 : 0;
+    if (!linked) rings.forEach((r) => (r.material.opacity = 0));
+  }
+  applyLeds();
+  return {
+    kind: "router",
+    object: g,
+    pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "router", part: "router", priority: 3,
+      title: "เราเตอร์ Wi-Fi",
+      desc: "ศูนย์กลางของเครือข่าย แจก IP ให้อุปกรณ์ที่เชื่อมต่อ ESP32 และมือถือต้องต่อเราเตอร์เดียวกันจึงคุยกันได้ ESP32 รองรับเฉพาะ Wi-Fi 2.4 GHz" } }],
+    linkTo(v) { target = v.clone(); },
+    setLink(v) { linked = !!v; applyLeds(); },
+    setRouterOn(v) { powered = !!v; applyLeds(); },
+    /** แพ็กเก็ตวิ่ง: toBoard = true จากเราเตอร์ไปบอร์ด */
+    sendPacket(toBoard = true, lost = false) {
+      const p = packets.find((x) => !x.visible);
+      if (!p || !target) return;
+      p.visible = true;
+      p.material = lost ? lostMat : packetMat;
+      live.push({ p, k: 0, toBoard, lost });
+    },
+    tick(dt) {
+      t += dt * 0.5;
+      if (linked) for (const r of rings) {
+        const k = (t + r.userData.phase) % 1;
+        r.scale.setScalar(0.5 + k * 2.6);
+        r.material.opacity = (1 - k) * 0.55;
+      }
+      for (let i = live.length - 1; i >= 0; i--) {
+        const a = live[i];
+        a.k += dt * 2.2;
+        // แพ็กเก็ตที่หาย (สีแดง) หายไปกลางทาง
+        if (a.k >= (a.lost ? 0.5 : 1)) { a.p.visible = false; live.splice(i, 1); continue; }
+        const far = cloudPos ?? origin;
+        const from = a.toBoard ? far : target, to = a.toBoard ? target : far;
+        if (cloudPos) {
+          // โค้งผ่านเราเตอร์: board ↔ router ↔ cloud
+          const u = a.k, w = 1 - u;
+          b.copy(from).multiplyScalar(w * w).addScaledVector(origin, 2 * u * w).addScaledVector(to, u * u);
+          a.p.position.copy(b);
+        } else {
+          a.p.position.lerpVectors(from, to, a.k);
+          a.p.position.y += Math.sin(a.k * Math.PI) * 14;
+        }
+      }
+      return linked || live.length > 0;
+    },
+  };
+}

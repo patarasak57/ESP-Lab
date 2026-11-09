@@ -34,6 +34,16 @@ export const TOOLS = [
     href: "tools/pwm.html", ready: true, module: "pwm",
     icon: I('<path d="M2 17h3V7h5v10h3V7h3v10h6"/>'),
   },
+  {
+    id: "layers", title: "ชั้นข้อมูล TCP/IP", desc: "ดูข้อความถูกห่อทีละชั้นก่อนส่งออกทาง Wi-Fi",
+    href: "tools/layers.html", ready: true, module: "layers",
+    icon: I('<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  },
+  {
+    id: "subnet", title: "ตรวจเครือข่าย IP", desc: "ดูว่าสองอุปกรณ์อยู่เครือข่ายเดียวกันหรือไม่",
+    href: "tools/subnet.html", ready: true, module: "subnet",
+    icon: I('<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>'),
+  },
 ];
 
 export const getTool = (id) => TOOLS.find((t) => t.id === id);
