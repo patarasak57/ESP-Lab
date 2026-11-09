@@ -150,6 +150,8 @@ async function main() {
     document.getElementById("stat-lessons").textContent = lessons.length;
     document.getElementById("stat-cats").textContent = new Set(lessons.map((l) => l.category)).size;
     renderAll();
+    // เนื้อหาเพิ่งแสดงครบ ตำแหน่งเปลี่ยนไปแล้ว: เลื่อนไปหัวข้อตาม #hash อีกครั้ง
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (err) {
     console.error(err);
     document.getElementById("lesson-list").innerHTML =
