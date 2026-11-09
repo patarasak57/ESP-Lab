@@ -11,6 +11,7 @@ import { buildCircuit } from "./sim-scene.js";
 import { createSimulator } from "./simulator.js";
 import { highlightLines } from "./highlight.js";
 import { partInfoHtml } from "./part-info.js";
+import { createPhone } from "./phone.js";
 
 const SPEEDS = [0.25, 0.5, 1, 2, 4];
 
@@ -48,6 +49,7 @@ export async function mountSimPanel(panel, lesson) {
           <div class="sim-inputs" data-inputs hidden></div>
           <div class="sim-status">
             <span class="sim-time" title="เวลาตั้งแต่บอร์ดเริ่มทำงาน (millis)">⏱ <b data-time>0.000</b> s</span>
+            <span class="chip" data-net hidden></span>
             <span data-pins></span>
             <span class="chip" data-state>พร้อม</span>
           </div>
@@ -126,15 +128,18 @@ export async function mountSimPanel(panel, lesson) {
 
   function showInfo(info, hit) {
     if (info?.part === "breadboard" && hit && circuit) {
-      const local = circuit.breadboard.object.worldToLocal(hit.point.clone());
-      const hole = circuit.breadboard.nearestHole(local);
+      const bbItem = circuit.items.get(info.id) ?? circuit.breadboard;
+      const prefix = circuit.holes.dual ? (info.id === "bb2" ? "2:" : "1:") : "";
+      const local = bbItem.object.worldToLocal(hit.point.clone());
+      const hole0 = bbItem.nearestHole(local);
+      const hole = hole0 && prefix + hole0;
       if (hole) {
-        const group = circuit.breadboard.connectedHoles(hole);
-        const rail = hole.includes(":");
+        const group = bbItem.connectedHoles(hole0).map((h) => prefix + h);
+        const rail = hole0.includes(":");
         infoEl.innerHTML = `
           <div class="info-kicker">เบรดบอร์ด</div>
-          <h2>รู <code>${escapeHtml(hole)}</code></h2>
-          <p style="margin:0">ต่อถึงกันทางไฟฟ้ากับ ${rail ? `ทุกรูในรางไฟ <strong>${escapeHtml(hole.split(":")[0])}</strong>`
+          <h2>รู <code>${escapeHtml(hole)}</code>${prefix ? ` <span class="chip">แผ่นที่ ${prefix[0]}</span>` : ""}</h2>
+          <p style="margin:0">ต่อถึงกันทางไฟฟ้ากับ ${rail ? `ทุกรูในรางไฟ <strong>${escapeHtml(hole0.split(":")[0])}</strong>`
             : `<code>${escapeHtml(group[0])}</code> – <code>${escapeHtml(group[group.length - 1])}</code> (${group.length} รู)`}</p>`;
         return;
       }
@@ -146,6 +151,7 @@ export async function mountSimPanel(panel, lesson) {
   // รูปแบบใน sim.inputs:
   //   { type: "button", part: "btn1", gpio: 4, label: "ปุ่ม D4" }          ← กด = LOW (activeLow)
   //   { type: "touch",  part: "pad1", gpio: 4, label: "แตะแผ่นโลหะ" }      ← touchRead() ลดลงเมื่อแตะ
+  //   { type: "toggle", gpio: 4, label: "ถอดสาย", toInput: (on) => ({ dhtFail: on }) }  ← สวิตช์เปิด/ปิด
   //   { type: "slider", part: "pot1", gpio: 4, label: "หมุน VR", min: 0, max: 100, value: 50, unit: "%",
   //     toAnalog: (v) => ค่า ADC 0–4095, toPart: (v) => 0–1 (หมุนชิ้นส่วน), ambient: (v) => 0–1 (แสงในฉาก) }
   const inputsEl = $("[data-inputs]");
@@ -166,6 +172,7 @@ export async function mountSimPanel(panel, lesson) {
         out.textContent = inp.format ? inp.format(v) : `${v}${inp.unit ? " " + inp.unit : ""}`;
         if (inp.toAnalog) sim.setInput(inp.gpio, { analog: inp.toAnalog(v) });
         if (inp.toInput) sim.setInput(inp.gpio, inp.toInput(v));
+        if (inp.toNet) sim.setNet(inp.toNet(v));
         if (inp.toPart) part?.setValue?.(inp.toPart(v));
         if (inp.ambient) view?.setAmbient(inp.ambient(v));
         view?.requestRender();
@@ -174,12 +181,65 @@ export async function mountSimPanel(panel, lesson) {
       apply();
       continue;
     }
+    // Keypad: แผงปุ่มใต้ฉาก + ปุ่มในฉาก 3 มิติ
+    if (inp.type === "keypad") {
+      const pad = document.createElement("div");
+      pad.className = "sim-keypad";
+      pad.setAttribute("role", "group");
+      pad.setAttribute("aria-label", inp.label ?? "Keypad");
+      const list = part?.keys?.filter((k) => k.active) ?? [];
+      pad.innerHTML = list.map((k) => `<button type="button" class="btn" data-key="${escapeHtml(k.ch)}">${escapeHtml(k.ch)}</button>`).join("");
+      inputsEl.appendChild(pad);
+      const press = (k, down) => {
+        k.setDown(down);
+        if (down) sim.pushKey(k.ch);
+        view?.requestRender();
+      };
+      for (const k of list) k.info.onPress = (down) => press(k, down);
+      pad.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-key]");
+        if (!b) return;
+        const k = list.find((x) => x.ch === b.dataset.key);
+        press(k, true);
+        setTimeout(() => press(k, false), 150);
+      });
+      continue;
+    }
+    // บัตร RFID: ปุ่มแตะบัตร
+    if (inp.type === "cards") {
+      for (const card of inp.cards) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn sim-card";
+        b.innerHTML = `🪪 แตะ${escapeHtml(card.label)} <span class="small">(${escapeHtml(card.uid)})</span>`;
+        inputsEl.appendChild(b);
+        b.addEventListener("click", () => {
+          sim.pushCard(card.uid);
+          part?.showCard?.(card.color ?? "#ffffff");
+          view?.requestRender();
+          setTimeout(() => { part?.hideCard?.(); view?.requestRender(); }, 900);
+        });
+      }
+      continue;
+    }
+    // สวิตช์เปิด/ปิด เช่น จำลองสายหลุด
+    if (inp.type === "toggle") {
+      const wrap = document.createElement("label");
+      wrap.className = "sim-toggle";
+      wrap.innerHTML = `<input type="checkbox"> <span>${escapeHtml(inp.label)}</span>`;
+      inputsEl.appendChild(wrap);
+      wrap.querySelector("input").addEventListener("change", (e) => {
+        if (inp.toNet) sim.setNet(inp.toNet(e.target.checked));
+        else sim.setInput(inp.gpio, inp.toInput(e.target.checked));
+      });
+      continue;
+    }
     // ปุ่มกด / แตะ: กดค้าง
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn sim-hold";
     btn.setAttribute("aria-pressed", "false");
-    btn.innerHTML = `${inp.type === "touch" ? "👆" : "🔘"} ${escapeHtml(inp.label ?? "ปุ่ม")} <span class="small">(กดค้าง)</span>`;
+    btn.innerHTML = `${inp.icon ?? (inp.type === "touch" ? "👆" : "🔘")} ${escapeHtml(inp.label ?? "ปุ่ม")} <span class="small">(กดค้าง)</span>`;
     inputsEl.appendChild(btn);
     let isDown = false;
     const set = (down) => {
@@ -200,6 +260,66 @@ export async function mountSimPanel(panel, lesson) {
     btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); set(true); } });
     btn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") set(false); });
     btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  // ---------- โทรศัพท์จำลอง + สถานะเครือข่าย ----------
+  let phone = null;
+  const netChip = $("[data-net]");
+  if (simDef.phone) {
+    const holder = document.createElement("div");
+    holder.className = "phone-holder";
+    panel.querySelector(".sim-side").prepend(holder);
+    const phoneApp = typeof simDef.phone === "object" ? simDef.phone : null;
+    phone = createPhone(holder, {
+      request: (path, host) => sim.netRequest(path, host),
+      publish: (topic, payload) => sim.mqttFromApp(topic, payload),
+      app: phoneApp,
+      tcp: { connect: (ip, port) => sim.tcpConnect(ip, port), send: (t) => sim.tcpAppSend(t), close: () => sim.tcpAppClose() },
+    });
+    sim.on("tcp", (ev) => phone.onTcp(ev));
+    sim.on("udp", (m) => phone.onUdp(m));
+    sim.on("mqtt", (m) => phone.onMqtt(m));
+    // คำขอ HTTP จากบอร์ด → แจ้งเตือน หรือแถวในสเปรดชีต
+    sim.on("http", (req) => {
+      if (phoneApp?.app === "notify") phone.addNotification(req.headers.Title ?? "แจ้งเตือน", req.body);
+      if (phoneApp?.app === "sheet") phone.addRow(phoneApp.toRow(req));
+    });
+    // จอกว้าง: ให้ Serial Monitor อยู่ฝั่งซ้ายใต้ปุ่มควบคุม โค้ดอยู่ใต้โทรศัพท์
+    panel.querySelector(".sim-main").appendChild(panel.querySelector(".serial"));
+  }
+  if (simDef.net) {
+    netChip.hidden = false;
+    const showNet = (st) => {
+      netChip.textContent = !st.routerOn ? "📡 เราเตอร์ปิด" : st.connected ? `📶 ${st.ip}` : st.status === "WL_IDLE" ? "📡 ยังไม่เริ่ม Wi-Fi" : "📡 กำลังเชื่อมต่อ…";
+      netChip.className = `chip ${st.connected ? "chip-ok" : ""}`;
+      circuit?.applyNet(st);
+      phone?.setWifi(st.routerOn);
+      if (st.connected) phone?.setAddress(st.ip);
+    };
+    sim.on("net", showNet);
+    sim.on("reset", () => { showNet(sim.netState()); phone?.reset(); });
+    sim.on("packet", (dir, lost) => circuit?.applyPacket(dir, lost));
+  }
+
+  // ---------- รายการแพ็กเก็ต ----------
+  if (simDef.packets) {
+    const box = document.createElement("div");
+    box.className = "serial pktlog";
+    box.innerHTML = `<div class="serial-head"><span>📦 แพ็กเก็ตในเครือข่าย</span><span class="spacer"></span>
+      <button class="btn btn-sm" type="button" data-pk-clear>ล้าง</button></div>
+      <div class="pktlog-out" data-pk aria-label="รายการแพ็กเก็ต"></div>`;
+    panel.querySelector(".serial").after(box);
+    const out = box.querySelector("[data-pk]");
+    box.querySelector("[data-pk-clear]").addEventListener("click", () => { out.innerHTML = ""; });
+    sim.on("pktlog", (p) => {
+      const row = document.createElement("div");
+      row.className = `pk${p.lost ? " pk-lost" : ""}`;
+      row.innerHTML = `<span class="pk-t">${(p.time / 1000).toFixed(2)}</span><span class="pk-d">${escapeHtml(p.from)} → ${escapeHtml(p.to)}</span><b class="pk-p pk-${p.proto.toLowerCase()}">${p.proto}</b><span class="pk-i">${p.retrans ? "↻ ส่งซ้ำ " : ""}${escapeHtml(p.info)}${p.lost ? " ✖ หาย" : ""}</span>`;
+      out.appendChild(row);
+      while (out.children.length > 80) out.firstChild.remove();
+      out.scrollTop = out.scrollHeight;
+    });
+    sim.on("reset", () => { out.innerHTML = ""; });
   }
 
   // ---------- โค้ด ----------
@@ -247,6 +367,9 @@ export async function mountSimPanel(panel, lesson) {
       const s = sim.pinState(g);
       const lv = s.level;
       const inp = sim.getInput(g);
+      if (inp.temp !== undefined) {
+        return `<span class="chip pin-state in">GPIO ${g}: ${inp.dhtFail ? "อ่านไม่ได้" : `${inp.temp} °C · ${inp.hum} %`}</span>`;
+      }
       const hasInput = inp.touch !== undefined || inp.analog !== undefined || inp.pulseUs !== undefined || (inp.digital !== undefined && inp.digital !== null);
       if (!s.configured && s.mode !== "OUTPUT" && !hasInput && !sim.servoAttached(g) && !toneMap.get(g)) {
         return `<span class="chip pin-state">GPIO ${g}: ยังไม่ตั้งค่า</span>`;
@@ -271,7 +394,7 @@ export async function mountSimPanel(panel, lesson) {
     }).join(" ");
   }
   sim.on("pin", (g, s) => {
-    circuit?.applyPin(g, s.level);
+    if (circuit?.applyPin(g, s.level, s)) sim.click(); // รีเลย์เปลี่ยนสถานะ → เสียงคลิก
     if (watch.includes(g)) renderPins();
   });
   sim.on("input", (g) => { if (watch.includes(g)) renderPins(); });
@@ -282,6 +405,7 @@ export async function mountSimPanel(panel, lesson) {
     renderPins();
   });
   sim.on("lcd", (st) => circuit?.applyLcd(st));
+  sim.on("oled", (ops) => circuit?.applyOled(ops));
   sim.on("servo", (g, a) => { circuit?.applyServo(g, a); if (watch.includes(g)) renderPins(); });
   const timeEl = $("[data-time]");
   sim.on("time", (ms) => { timeEl.textContent = (ms / 1000).toFixed(3); });
@@ -297,7 +421,8 @@ export async function mountSimPanel(panel, lesson) {
   sim.on("reset", () => {
     toneMap.clear();
     circuit?.applyTone(null, 0);
-    circuit?.applyLcd({ lines: ["", ""] });
+    circuit?.applyLcd({ lines: ["", ""], backlight: false });
+    circuit?.applyOled([]);
     serialEl.textContent = "";
     atLineStart = true;
     $("[data-baud]").textContent = "—";
@@ -341,6 +466,6 @@ export async function mountSimPanel(panel, lesson) {
   renderPins();
 
   // ให้ทดสอบ/ดีบักจาก console ได้
-  window.__sim = { sim, view, circuit };
+  window.__sim = { sim, view, circuit, phone };
   return { sim, view, circuit };
 }

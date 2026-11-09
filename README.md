@@ -2,9 +2,9 @@
 
 เว็บบทเรียน ESP32 ภาษาไทย แบบลงมือทำ พร้อมโมเดล 3 มิติและการจำลองวงจร
 
-- **13 บทเรียน 6 หมวด** — แต่ละบทมี 5 แท็บเหมือนกัน: 💡 หลักการ · 🔌 ต่อวงจร · ⌨️ อ่านโค้ด · 🧊 จำลอง 3 มิติ · 📝 ทดสอบ
+- **34 บทเรียน 10 หมวด** — แต่ละบทมี 5 แท็บเหมือนกัน: 💡 หลักการ · 🔌 ต่อวงจร · ⌨️ อ่านโค้ด · 🧊 จำลอง 3 มิติ · 📝 ทดสอบ
 - **ฉากจำลอง 3 มิติ** — กดรันแล้วไฮไลต์บรรทัดโค้ดคู่กับผลบนโมเดล (LED สว่าง, ลำโพงมีเสียงจริง, เซอร์โวหมุน, Serial Monitor)
-- **เครื่องมือโต้ตอบ 6 ตัว** — บอร์ด ESP32 3 มิติ, กฎของโอห์ม, แถบสีตัวต้านทาน, เบรดบอร์ด, คำนวณ R ของ LED, PWM
+- **เครื่องมือโต้ตอบ 8 ตัว** — บอร์ด ESP32 3 มิติ, กฎของโอห์ม, แถบสีตัวต้านทาน, เบรดบอร์ด, คำนวณ R ของ LED, PWM
 - **ความก้าวหน้า** เก็บในเบราว์เซอร์ ส่งออกเป็นไฟล์ JSON ส่งอาจารย์ได้
 - **Static site ล้วน** — HTML + CSS + JavaScript (ES Modules) ไม่มี backend ไม่ต้อง build ไม่ต้อง `npm install` ใช้งานออฟไลน์ได้ (Three.js และฟอนต์อยู่ในโปรเจกต์)
 - รองรับมือถือ (mobile-first) และโหมดมืด
@@ -103,7 +103,7 @@ python3 -m http.server 8000
 ```
 /index.html              หน้าแรก: เครื่องมือ + การ์ดบทเรียน + แถบความก้าวหน้า + ส่งออก JSON
 /lesson.html?id=05       หน้าบทเรียน (5 แท็บ) โหลดเนื้อหาจาก /js/lessons ตาม id
-/tools/*.html            เครื่องมือโต้ตอบแบบเต็มหน้า (6 หน้า)
+/tools/*.html            เครื่องมือโต้ตอบแบบเต็มหน้า (8 หน้า)
 /404.html                หน้าไม่พบ (สำหรับ GitHub Pages)
 /css/main.css            ธีม สี โหมดมืด และสไตล์ทั้งหมด
 /css/fonts.css           ฟอนต์ IBM Plex (ไฟล์อยู่ใน /assets/fonts)
@@ -181,7 +181,7 @@ export const LESSONS = [
 ```js
 export default {
   id: "14",                      // ต้องตรงกับทะเบียน
-  category: "project",           // start | basic | led | input | sound | project
+  category: "project",           // start | basic | led | input | sound | prog | display | sensor | iot | project
   title: "จอ LCD",
   subtitle: "คำอธิบาย 1 บรรทัดบนการ์ด",
   icon: "📟",
@@ -204,7 +204,7 @@ export default {
 | `html` | `html: "<h2>…</h2><p>…</p>"` | เนื้อหา HTML |
 | `callout` | `variant: "tip" \| "warn" \| "danger" \| "ok"`, `title`, `html` | กล่องเน้น |
 | `figure` | `svg: "<svg …>"`, `caption` | ภาพ SVG |
-| `tool` | `tool: "ohm" \| "resistor" \| "breadboard" \| "led-r" \| "pwm" \| "board3d"`, `note`, `options` | ฝังเครื่องมือโต้ตอบ (board3d เป็นลิงก์) |
+| `tool` | `tool: "ohm" \| "resistor" \| "breadboard" \| "led-r" \| "pwm" \| "layers" \| "subnet" \| "board3d"`, `note`, `options` | ฝังเครื่องมือโต้ตอบ (board3d เป็นลิงก์) |
 
 > ใน SVG ใช้ `style="fill:var(--text)"` / `stroke:var(--border-strong)` แทนสีตายตัว เพื่อให้แสดงผลดีทั้งโหมดสว่างและมืด
 
@@ -261,6 +261,11 @@ sim: {
 | ขา | D23 | D22 | TX0 | RX0 | D21 | D19 | D18 | D5 | TX2 | RX2 | D4 | D2 | D15 | GND | 3V3 |
 | id | R0 | R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 | R14 |
 
+**เบรดบอร์ด 2 แผ่น `breadboard: { rows: 30, count: 2 }`** — บอร์ดคร่อมกลางระหว่าง 2 แผ่น ใช้ขาได้ครบทั้งสองแถว (ไม่ต้อง flip) ชื่อรูต้องขึ้นต้นด้วยเลขแผ่น เช่น `"1:g16"`, `"2:c19"`, `"2:J-:20"`
+- แผ่น 1 (ด้านหลัง): แถวขวา D23…3V3 เสียบคอลัมน์ **j** แถว 5–19 → รูว่าง `1:f`–`1:i` ของแถวนั้น (ลำดับแถวเหมือนตารางแรก)
+- แผ่น 2 (ด้านหน้า): แถวซ้าย EN…VIN เสียบคอลัมน์ **a** แถว 5–19 (EN = แถว 5, VP = 6, VN = 7, D34 = 8, D35 = 9, D32 = 10, D33 = 11, D25 = 12, D26 = 13, D27 = 14, D14 = 15, D12 = 16, D13 = 17, GND = 18, VIN = 19) → รูว่าง `2:b`–`2:e`
+- รางไฟที่ใช้ได้: `1:A±` (ขอบหลัง) และ `2:J±` (ขอบหน้า) ส่วนรางตรงกลางถูกบอร์ดบังอยู่
+
 **เมื่อ `board: { row: 5, flip: true }`** (หมุนบอร์ด 180° ให้ใช้ขาแถวซ้ายได้ เช่น VIN 5 V หรือขา ADC1):
 
 | แถว | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
@@ -284,6 +289,15 @@ sim: {
 | `servo` | `pins: [GND, VCC, SIG]`, `gpio`, `at: { row, front }`, `bin` | ตัววางหน้าเบรดบอร์ด, `bin: true` = มีถังขยะ |
 | `ultrasonic` | `pins: [VCC, TRIG, ECHO, GND]`, `distance` | HC-SR04 พร้อมวัตถุเลื่อนตาม slider |
 | `lcd` | `pins: [GND, VCC, SDA, SCL]` | จอ 16×2 แสดงข้อความจาก `lcdPrint` |
+| `rgb` | `pins: [R, ขาร่วม, G, B]`, `gpio: { r, g, b }` | LED RGB แคโทดร่วม ผสมสีอัตโนมัติ |
+| `oled` | `pins: [GND, VCC, SCL, SDA]` | จอ OLED 128×64 พิกเซลขาวดำจริง วาดจากคำสั่ง `oled…` |
+| `dht` | `pins: [VCC, DATA, NC, GND]` | DHT22 อ่านค่าจากอินพุต `{ temp, hum, dhtFail }` |
+| `soil` | `pins: [GND, VCC, AOUT]`, `at: { row, front }` | เซนเซอร์ดินในกระถาง ดินและใบไม้เปลี่ยนสีตาม `toPart` (0–1) |
+| `relay` | `pins: [IN, VCC, GND]`, `gpio`, `activeLow`, `at: { row, front }` | รีเลย์ + หลอดไฟ + รางถ่าน มีเสียงคลิก (ใส่ `sound: true`) |
+| `pir` | `pins: [VCC, OUT, GND]` | PIR HC-SR501 กดค้างเพื่อจำลองคนเดินผ่าน |
+| `keypad` | `pins: [R1…R4, C1…C4]`, `at: { row, front }` | Keypad 4×4 กดปุ่มในฉากได้ |
+| `rc522` | `pins: [SDA, SCK, MOSI, MISO, IRQ, GND, RST, 3.3V]`, `at: { row, front }` | เครื่องอ่าน RFID แสดงบัตรเมื่อแตะ |
+| `router` | `at: { row, back }`, `cloud: true` (ไม่บังคับ) | เราเตอร์ Wi-Fi หลังเบรดบอร์ด มีวงคลื่นและแพ็กเก็ตข้อมูล (ไม่ต้องต่อสาย) ถ้าใส่ `cloud` จะมีก้อนเมฆแทนบริการบนอินเทอร์เน็ต |
 
 **สายไฟ (`wires`)**: `from`, `to`, `color` (red, black, yellow, green, blue, orange, white, purple หรือรหัส `#rrggbb`), `height` (ความโค้ง มม.)
 
@@ -293,7 +307,7 @@ sim: {
 
 ```js
 inputs: [
-  { type: "button", part: "btn1", gpio: 4, label: "ปุ่ม D4" },          // กดค้าง → LOW (ใช้กับ INPUT_PULLUP)
+  { type: "button", part: "btn1", gpio: 4, label: "ปุ่ม D4" },          // กดค้าง → LOW (activeLow: false = HIGH, icon: "🚶" เปลี่ยนไอคอน)
   { type: "touch",  part: "pad1", gpio: 4, label: "แตะแผ่นโลหะ" },       // touchRead() ลดลงเมื่อแตะ
   { type: "slider", part: "pot1", gpio: 4, label: "หมุน VR", min: 0, max: 100, value: 50, unit: "%",
     toAnalog: (v) => v / 100 * 4095,     // ค่า ADC 0–4095
@@ -302,7 +316,20 @@ inputs: [
     // ambient: (v) => v / 100,                // ความสว่างของฉาก 0–1
     // format: (v) => `${v} lux`,              // ข้อความที่แสดง
   },
+  { type: "toggle", gpio: 4, label: "ถอดสาย DATA", toInput: (on) => ({ dhtFail: on }) },   // สวิตช์เปิด/ปิด
+  { type: "keypad", part: "kp", label: "Keypad" },                                         // แผงปุ่มใต้ฉาก + ปุ่มในฉาก
+  { type: "cards", part: "rc", cards: [{ label: "บัตร A", uid: "A1 B2 C3 D4", color: "#2f6fd6" }] },  // ปุ่มแตะบัตร RFID
 ]
+```
+
+**เครือข่ายและโทรศัพท์จำลอง** — ใส่ `net: true` เพื่อแสดงสถานะ Wi-Fi และ `phone: true` เพื่อแสดงโทรศัพท์ข้างฉาก โทรศัพท์เปิดหน้าเว็บที่สคริปต์ส่งด้วย `serverSend` จริง (แสดงใน Shadow DOM) ลิงก์ที่ขึ้นต้นด้วย `/` จะส่งคำขอกลับมาที่ `serverNextRequest()` ดูตัวอย่างที่ `25-webserver.js` — ทั้งหมดเป็นการจำลอง ไม่มีการเชื่อมต่อเครือข่ายจริง
+
+**แอปบนโทรศัพท์จำลอง** — แทน `phone: true` ด้วยอ็อบเจกต์: `{ app: "dashboard", title, widgets: [{ type: "gauge" | "switch", topic, label, unit, min, max, on, off }] }` (รับ `mqttPublish` และส่งคำสั่งกลับเข้า `mqttNext()`; เพิ่ม `type: "status"` สำหรับค่าข้อความ, `checked: true` ให้สวิตช์เริ่มเปิด และ `compact: true` เพื่อวางการ์ดแบบ 2 คอลัมน์), `{ app: "notify", title }` (รับ `httpPost` เป็นการแจ้งเตือน ใช้ header `Title`) หรือ `{ app: "sheet", title, columns, toRow: (req) => [...] }` (แปลง `httpPost` เป็นแถวในสเปรดชีต) ดูตัวอย่างที่บท 26–28 และ `{ app: "terminal", title, port, udpPort, stats, send, quick: [...] }` (เทอร์มินัล TCP/UDP ดูบท 30–31)
+
+**แผงแพ็กเก็ต** — ใส่ `packets: true` เพื่อแสดงรายการ TCP/UDP/DNS และใช้สไลเดอร์ `toNet: (v) => ({ loss: v / 100 })` เพื่อจำลองแพ็กเก็ตหาย
+
+```js
+inputs: [{ type: "toggle", label: "ปิดเราเตอร์", toNet: (on) => ({ routerOn: !on }) }]   // หรือ passOk: false = รหัสผ่านผิด
 ```
 
 **สคริปต์จำลอง (`script`)** — ไม่ได้แปลภาษา C++ จริง แต่ระบุว่าแต่ละบรรทัดทำอะไร
@@ -325,17 +352,25 @@ script: {
 - `action` คืนชื่อ `label` เพื่อกระโดด (ใช้ทำ if/else และลูป for) คืน `null` เพื่อไปบรรทัดถัดไป
 - เก็บตัวแปรของโปรแกรมใน `sim.vars` เช่น `sim.vars.count` (ล้างเมื่อกดรีเซ็ต)
 - `loop: []` = loop() ว่าง โปรแกรมจบหลัง setup
+- `lineTime: 20` (ระดับเดียวกับ setup/loop) = ให้ทุกบรรทัดใช้เวลาบอร์ด 20 ms — **จำเป็นสำหรับโค้ดที่ใช้ `millis()` โดยไม่มี `delay()`** ไม่งั้นเวลาในการจำลองจะไม่เดิน
+- คืนค่า `0` จาก action = กลับไปเริ่ม loop() ใหม่ทันที (ใช้แทน `}` ท้าย loop เช่นหลัง `break;`)
 
 **คำสั่งที่ใช้ได้ใน `action(sim)`**
 
 | กลุ่ม | คำสั่ง |
 |---|---|
 | ดิจิทัล | `pinMode(g, mode)`, `digitalWrite(g, v)`, `digitalRead(g)` — ค่าคงที่ `sim.HIGH`, `sim.LOW`, `sim.OUTPUT`, `sim.INPUT`, `sim.INPUT_PULLUP` |
-| แอนะล็อก / PWM | `analogRead(g)`, `analogReadResolution(bits)`, `analogWrite(g, 0–255)`, `ledcAttach(g, freq, bits)`, `ledcWrite(g, duty)`, `touchRead(g)`, `map(x, a, b, c, d)` |
+| แอนะล็อก / PWM | `analogRead(g)`, `analogReadResolution(bits)`, `analogWrite(g, 0–255)`, `ledcAttach(g, freq, bits)`, `ledcWrite(g, duty)`, `touchRead(g)`, `map(x, a, b, c, d)`, `constrain(x, lo, hi)` |
+| Wi-Fi | `wifiBegin(ssid)`, `wifiConnected()`, `wifiStatus()`, `wifiIP()`, `wifiRSSI()`, `ntpConfig()`, `ntpTime()` (คืน `{ h, m, s, text }` หรือ `null`) |
+| เว็บเซิร์ฟเวอร์ | `serverBegin()`, `serverNextRequest()` (คืน path หรือ `null`), `serverSend(code, type, body)` |
+| TCP/IP | `wifiSubnet()`, `wifiGateway()`, `wifiDNS()`, `wifiMAC()`, `dnsResolve(host)`, `tcpListen(port)`, `tcpAccept()`, `tcpConnected()`, `tcpAvailable()`, `tcpRead()`, `tcpWrite(text)`, `tcpStop()`, `udpSend(port, text)` |
+| MQTT / HTTP | `mqttConnect()`, `mqttConnected()`, `mqttSubscribe(topic)`, `mqttPublish(topic, payload)`, `mqttNext()` (คืน `{ topic, payload }` หรือ `null`), `httpPost(url, body, headers, okCode = 200)` (คืนรหัสตอบกลับ หรือ `-1` เมื่อไม่มี Wi-Fi) |
+| เซนเซอร์ | `dhtReadTemp(g)`, `dhtReadHum(g)` (คืน `NaN` เมื่ออินพุต `dhtFail` เป็นจริง), `keypadGetKey()` (คืน `null` ถ้าไม่มี), `rfidNewCard()`, `rfidReadUid()` |
 | เวลา | `millis()`, `delay(ms)` (ภายใน action), `delayMicroseconds(us)`, `pulseIn(g)` |
 | เสียง / มอเตอร์ | `tone(g, freq, ms?)`, `noTone(g)`, `servoAttach(g)`, `servoWrite(g, angle)` |
 | Serial | `serialBegin(baud)`, `serialPrint(x)`, `serialPrintln(x)` |
 | LCD | `lcdInit()`, `lcdClear()`, `lcdSetCursor(col, row)`, `lcdPrint(text)`, `lcdBacklight(on)` |
+| OLED | `oledBegin()`, `oledClear()`, `oledTextSize(n)`, `oledCursor(x, y)`, `oledPrint(x)`, `oledPrintln(x)`, `oledRect(x, y, w, h, fill)`, `oledLine(x0, y0, x1, y1)`, `oledCircle(x, y, r, fill)`, `oledDisplay()` — วาดลง buffer แล้ว `oledDisplay()` จึงขึ้นจอ (เหมือน Adafruit_SSD1306) |
 
 #### แท็บ 5 — `quiz`
 
@@ -424,7 +459,7 @@ inputs: [{ type: "slider", part: "t1", gpio: 4, label: "🌡️ อุณหภ�
   "formatVersion": 1,
   "exportedAt": "2026-11-08T04:44:09.644Z",
   "student": { "name": "สมชาย ใจดี", "studentId": "6612345678" },
-  "summary": { "lessonsTotal": 13, "lessonsPassed": 5, "lessonsStarted": 1, "percent": 38 },
+  "summary": { "lessonsTotal": 34, "lessonsPassed": 5, "lessonsStarted": 1, "percent": 15 },
   "lessons": [
     {
       "id": "05", "title": "ไฟกะพริบ", "status": "passed",
