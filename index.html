@@ -49,7 +49,7 @@
 
         <aside class="card panel progress-card" id="progress" aria-labelledby="progress-title">
           <h2 id="progress-title">ความก้าวหน้าของฉัน</h2>
-          <p class="small muted" style="margin:0">บันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น — ส่งออกเป็นไฟล์เพื่อส่งอาจารย์</p>
+          <p class="small muted" style="margin:0">บันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น — ส่งออกเป็นไฟล์ Excel เพื่อส่งอาจารย์</p>
           <div class="progress-summary">
             <span><span class="big" id="progress-percent">0%</span></span>
             <span class="small muted" id="progress-text">ผ่าน 0 จาก 0 บท</span>
@@ -68,9 +68,10 @@
             </div>
           </div>
           <div class="progress-actions">
-            <button class="btn btn-primary" type="button" id="export-btn">⬇ ส่งออกผลเป็นไฟล์ JSON</button>
+            <button class="btn btn-primary" type="button" id="export-btn">⬇ ส่งออกผลเป็น Excel</button>
             <button class="btn btn-danger" type="button" id="reset-btn">↺ รีเซ็ตความก้าวหน้า</button>
           </div>
+          <p class="small muted export-alt">ต้องการข้อมูลดิบ? <button class="link-btn" type="button" id="export-json-btn">ส่งออกเป็น JSON</button></p>
         </aside>
       </div>
     </section>

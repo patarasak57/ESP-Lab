@@ -4,6 +4,7 @@ import { loadAllLessons, getCategories } from "../engine/lessons.js";
 import * as progress from "../engine/progress.js";
 import { TOOLS } from "../tools.js";
 import { blockerOf, pendingRecommended } from "../engine/access.js";
+import { downloadExcel } from "../engine/report.js";
 
 initChrome();
 
@@ -127,21 +128,29 @@ function bindEvents() {
   document.getElementById("student-name").addEventListener("input", save);
   document.getElementById("student-id").addEventListener("input", save);
 
-  document.getElementById("export-btn").addEventListener("click", () => {
+  // ส่งออก: Excel เป็นหลัก (อ่านง่าย), JSON สำหรับนำเข้าระบบอื่น — ทั้งคู่ต้องกรอกชื่อและรหัสก่อน
+  const exportWith = (fn, label) => () => {
     const { student } = progress.getState();
     if (!student.name || !student.studentId) {
       toast("กรุณากรอกชื่อและรหัสนักศึกษาก่อนส่งออก");
       document.getElementById(student.name ? "student-id" : "student-name").focus();
       return;
     }
-    progress.downloadExport(lessons);
-    toast("ดาวน์โหลดไฟล์ผลการเรียนแล้ว");
-  });
+    try {
+      fn(lessons);
+      toast(`ดาวน์โหลดไฟล์ผลการเรียน (${label}) แล้ว`);
+    } catch (err) {
+      console.error(err);
+      toast("สร้างไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง");
+    }
+  };
+  document.getElementById("export-btn").addEventListener("click", exportWith(downloadExcel, "Excel"));
+  document.getElementById("export-json-btn").addEventListener("click", exportWith(progress.downloadExport, "JSON"));
 
   document.getElementById("reset-btn").addEventListener("click", async () => {
     const ok = await confirmDialog({
       title: "รีเซ็ตความก้าวหน้า?",
-      message: "คะแนนและสถานะทุกบท รวมถึงชื่อและรหัสนักศึกษาจะถูกลบจากเบราว์เซอร์นี้ และกู้คืนไม่ได้ แนะนำให้ส่งออกไฟล์ JSON เก็บไว้ก่อน",
+      message: "คะแนนและสถานะทุกบท รวมถึงชื่อและรหัสนักศึกษาจะถูกลบจากเบราว์เซอร์นี้ และกู้คืนไม่ได้ แนะนำให้ส่งออกไฟล์ Excel เก็บไว้ก่อน",
       okText: "รีเซ็ต",
       danger: true,
     });
