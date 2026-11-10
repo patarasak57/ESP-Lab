@@ -6,6 +6,7 @@ export const SITE = {
   storagePrefix: "esp32lab", // prefix ของ key ใน localStorage
   passPercent: 70,           // เกณฑ์ผ่านแบบทดสอบ (%)
   lockLessons: false,         // true = ต้องผ่านแบบทดสอบบทก่อนหน้าจึงเปิดบทถัดไปได้
+  printAnswerKey: false,      // true = หน้าเอกสาร PDF มีตัวเลือก "แนบเฉลย" (เช่น ทำเอกสารสำหรับงานอบรม)
 };
 
 // ลำดับและชื่อแท็บในหน้าบทเรียน (ทุกบทเรียงเหมือนกัน)

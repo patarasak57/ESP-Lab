@@ -6,6 +6,7 @@
 // =============================================================
 import { SITE } from "../config.js";
 import * as progress from "./progress.js";
+import { LESSONS } from "../lessons/index.js";
 
 export const hasQuiz = (lesson) => (lesson?.quiz?.questions?.length ?? 0) > 0;
 
@@ -25,3 +26,14 @@ export function blockerOf(id, lessons) {
 }
 
 export const isUnlocked = (id, lessons) => blockerOf(id, lessons) === null;
+
+/**
+ * บทที่แนะนำให้เรียนก่อนแต่ยังไม่ผ่าน (คำแนะนำเท่านั้น ไม่ล็อก)
+ * @returns รายการ object ของบท เรียงตามที่กำหนดใน after ของทะเบียน
+ */
+export function pendingRecommended(id, lessons) {
+  const after = LESSONS.find((l) => l.id === id)?.after ?? [];
+  return after
+    .map((rid) => lessons.find((l) => l.id === rid))
+    .filter((l) => l && progress.lessonStatus(l.id) !== "passed");
+}

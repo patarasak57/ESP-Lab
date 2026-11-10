@@ -3,7 +3,7 @@ import { initChrome, toast, confirmDialog, escapeHtml } from "../ui.js";
 import { loadAllLessons, getCategories } from "../engine/lessons.js";
 import * as progress from "../engine/progress.js";
 import { TOOLS } from "../tools.js";
-import { blockerOf } from "../engine/access.js";
+import { blockerOf, pendingRecommended } from "../engine/access.js";
 
 initChrome();
 
@@ -34,6 +34,14 @@ function statusChip(id) {
   return "";
 }
 
+// คำแนะนำลำดับบนการ์ด: แสดงเฉพาะบทที่ยังไม่เริ่ม เพื่อไม่รกการ์ดที่เรียนอยู่แล้ว
+function recommendHint(l) {
+  if (progress.lessonStatus(l.id) !== "new") return "";
+  const pending = pendingRecommended(l.id, lessons);
+  if (!pending.length) return "";
+  return `<span class="l-hint">แนะนำให้เรียนบทที่ ${pending.map((p) => Number(p.id)).join(", ")} ก่อน</span>`;
+}
+
 function renderLessons() {
   const host = document.getElementById("lesson-list");
   const cats = getCategories();
@@ -61,6 +69,7 @@ function renderLessons() {
               ${l.status === "draft" ? `<span class="chip chip-soon">กำลังจัดทำ</span>` : ""}
               ${blocker ? `<span class="chip chip-lock">🔒 ผ่านบทที่ ${Number(blocker.id)} ก่อน</span>` : statusChip(l.id)}
             </span>
+            ${blocker ? "" : recommendHint(l)}
           </${tag}>`; }).join("")}
       </div>
     </div>`;
@@ -75,10 +84,13 @@ function renderProgress() {
   document.getElementById("progress-fill").style.width = `${sum.percent}%`;
   document.getElementById("progress-bar").setAttribute("aria-valuenow", sum.percent);
 
-  // ปุ่ม "เรียนต่อ": บทแรกที่ยังไม่ผ่าน
-  const next = lessons.find((l) => progress.lessonStatus(l.id) !== "passed" && !blockerOf(l.id, lessons)
-    && (l.quiz?.questions?.length || l.status !== "draft"))
-    ?? lessons.find((l) => progress.lessonStatus(l.id) !== "passed" && !blockerOf(l.id, lessons));
+  // ปุ่ม "เรียนต่อ": บทที่เปิดล่าสุดแต่ยังไม่ผ่าน ถ้าไม่มี ใช้บทแรกที่ยังไม่ผ่านตามลำดับ
+  const open = lessons.filter((l) => progress.lessonStatus(l.id) !== "passed" && !blockerOf(l.id, lessons));
+  const lastOpened = (l) => progress.getLesson(l.id)?.lastOpenedAt ?? "";
+  const next = open.filter((l) => progress.lessonStatus(l.id) === "started")
+      .sort((a, b) => lastOpened(b).localeCompare(lastOpened(a)))[0]
+    ?? open.find((l) => l.quiz?.questions?.length || l.status !== "draft")
+    ?? open[0];
   const btn = document.getElementById("continue-btn");
   if (next) {
     btn.href = `lesson.html?id=${encodeURIComponent(next.id)}`;

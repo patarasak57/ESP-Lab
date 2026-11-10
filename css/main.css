@@ -477,6 +477,7 @@ a.tool-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .lesson-title-row h1 { margin-bottom: 4px; }
 .lesson-subtitle { color: var(--text-2); margin: 0; }
 .lesson-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.lesson-meta .lesson-pdf { margin-left: auto; }
 
 .objectives { margin-top: 16px; padding: 14px 16px; }
 .objectives h2 { font-size: 0.95rem; margin-bottom: 6px; color: var(--text-2); }
@@ -796,6 +797,13 @@ pre.sim-code .ln.running { transition: background 0.15s; }
 .lesson-card.is-locked { opacity: 0.6; cursor: not-allowed; border-left-color: var(--border-strong); filter: grayscale(0.7); }
 .lesson-card.is-locked:hover { transform: none; box-shadow: var(--shadow-1); }
 .chip-lock { color: var(--text-2); background: var(--surface-2); }
+.lesson-card .l-hint { grid-column: 2; display: block; margin-top: 2px; font-size: 0.8rem; color: var(--text-3); }
+.lesson-card .l-hint::before { content: "🧭 "; }
+.recommend-box { margin-top: 16px; }
+.recommend-box p { margin: 0 0 4px; }
+.recommend-list { margin: 0; padding-left: 1.2em; }
+.recommend-list li { margin: 2px 0; }
+.recommend-list .chip { margin-left: 6px; vertical-align: middle; }
 .lesson-nav .btn.is-locked { border-style: dashed; }
 .lesson-nav .btn.is-locked .nav-label { opacity: 1; font-weight: 600; }
 

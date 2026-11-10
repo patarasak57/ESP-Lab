@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>เอกสารบทเรียน · TRU ESP32 Lab</title>
+  <meta name="theme-color" content="#0b7a80">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/print.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body class="print-page">
+  <div class="print-toolbar">
+    <div class="print-toolbar-inner">
+      <a class="btn btn-ghost btn-sm" id="back-link" href="./">← กลับบทเรียน</a>
+      <span class="print-status" id="print-status" role="status">กำลังเตรียมเอกสาร…</span>
+      <span class="header-spacer"></span>
+      <label class="print-option" id="answer-toggle" hidden><input type="checkbox"> แนบเฉลย</label>
+      <button class="btn btn-primary btn-sm" type="button" id="print-btn" disabled>⬇ บันทึกเป็น PDF</button>
+    </div>
+    <p class="print-hint">กดปุ่มแล้วเลือกปลายทาง "บันทึกเป็น PDF" (Save as PDF) ขนาดกระดาษ A4 · บนมือถือใช้เมนูแชร์ → พิมพ์</p>
+  </div>
+
+  <main class="paper" id="doc">
+    <div class="skeleton" style="height:40px;width:60%;margin-bottom:16px"></div>
+    <div class="skeleton" style="height:260px"></div>
+  </main>
+
+  <script type="module" src="js/pages/print.js"></script>
+</body>
+</html>
