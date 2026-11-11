@@ -993,3 +993,31 @@ pre.sim-code .ln.running { transition: background 0.15s; }
 .phone-notif b { display: block; }
 .pn-icon { font-size: 1.2rem; }
 @keyframes notif-in { from { opacity: 0; transform: translateY(-14px); } }
+
+/* =========================================================
+   หน้าอาจารย์ (teacher.html) + ลิงก์บนหน้าแรก
+   ========================================================= */
+.dropzone {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 28px 16px; border: 2px dashed var(--border-strong); background: var(--surface); cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone:hover, .dropzone.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.dropzone:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dropzone-icon { font-size: 2rem; }
+.teacher-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+.teacher-bar p { margin: 0; }
+.mini-bar { display: inline-block; width: 70px; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; vertical-align: middle; margin-right: 6px; }
+.mini-bar span { display: block; height: 100%; background: var(--accent); }
+details.notes summary { cursor: pointer; list-style: none; }
+details.notes summary::-webkit-details-marker { display: none; }
+details.notes ul { margin: 6px 0 0; padding-left: 1.1em; font-size: 0.85rem; min-width: 220px; }
+#students-table td, #lessons-table td { white-space: nowrap; }
+#students-table td:nth-child(3), #students-table td:last-child, #lessons-table td:nth-child(2) { white-space: normal; }
+.extra-links { display: grid; gap: 12px; }
+@media (min-width: 720px) { .extra-links { grid-template-columns: repeat(2, 1fr); } }
+.extra-link { display: flex; gap: 14px; align-items: flex-start; padding: 16px; color: inherit; text-decoration: none; }
+.extra-link:hover { box-shadow: var(--shadow-2); }
+.extra-link .x-icon { flex: none; font-size: 1.7rem; line-height: 1.2; }
+.extra-link h3 { margin: 0 0 2px; font-size: 1rem; }
+.extra-link p { margin: 0; font-size: 0.875rem; color: var(--text-2); }

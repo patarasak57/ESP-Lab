@@ -122,3 +122,33 @@
   a { color: inherit; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* =========================================================
+   คู่มือรวมเล่ม (handbook.html)
+   ========================================================= */
+.hb-setup { font-size: 1rem; }
+.hb-setup[hidden], .paper[hidden] { display: none; }
+.hb-setup .field { margin-bottom: 12px; }
+.hb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.hb-list { display: grid; gap: 10px; margin-bottom: 8px; }
+.hb-cat { border: 1px solid var(--border); border-left: 4px solid var(--cat); border-radius: 10px; padding: 6px 12px 10px; margin: 0; }
+.hb-cat legend { font-weight: 600; padding: 0 4px; }
+.hb-cat legend label, .hb-item { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+.hb-cat input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+@media (min-width: 640px) { .hb-cat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } .hb-cat legend { grid-column: 1 / -1; } }
+
+.hb-front { page: front; }
+.hb-cover { min-height: 120mm; display: flex; flex-direction: column; justify-content: center; border-left: 8px solid var(--accent); padding-left: 20px; margin-bottom: 20px; }
+.hb-cover h1 { font-size: 28pt; line-height: 1.25; margin: 8px 0; }
+.hb-sub { font-size: 14pt; color: var(--text-2); margin: 0 0 8px; }
+.hb-meta { color: var(--text-3); margin: 0; }
+.hb-toc { break-before: page; }
+.hb-toc h2 { font-size: 16pt; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+.hb-toc h3 { font-size: 11pt; margin: 14px 0 4px; color: var(--cat); break-after: avoid; }
+.hb-toc ol { list-style: none; padding: 0; margin: 0; }
+.hb-toc li { break-inside: avoid; }
+.hb-toc a { display: flex; gap: 10px; padding: 3px 0; color: inherit; text-decoration: none; border-bottom: 1px dotted var(--border); }
+.hb-toc a span { color: var(--text-3); min-width: 4.5em; font-variant-numeric: tabular-nums; }
+.hb-lesson { break-before: page; }
+.hb-lesson + .hb-lesson { margin-top: 40px; padding-top: 30px; border-top: 3px dashed var(--border); }
+@media print { .hb-lesson + .hb-lesson { margin-top: 0; padding-top: 0; border-top: 0; } .hb-setup { display: none; } }

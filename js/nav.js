@@ -16,6 +16,7 @@ function currentLocation() {
   const path = decodeURI(location.pathname).slice(decodeURI(ROOT.pathname).length);
   if (path.startsWith("tools/")) return { section: "tools", toolHref: path };
   if (path === "lesson.html") return { section: "lessons" };
+  if (path !== "" && path !== "index.html") return { section: null }; // หน้าอื่น เช่น teacher.html ไม่ไฮไลต์เมนูใด
   const hash = location.hash.slice(1);
   return { section: ["lessons", "tools", "progress"].includes(hash) ? hash : "home" };
 }

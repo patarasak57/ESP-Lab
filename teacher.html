@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>รวมคะแนนทั้งห้อง · TRU ESP32 Lab</title>
+  <meta name="theme-color" content="#0b7a80">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./">
+        <img class="brand-logo" src="assets/favicon.svg" alt="" width="30" height="30">
+        <span class="brand-name" data-site-name>TRU ESP32 Lab</span>
+      </a>
+      <span class="header-spacer"></span>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="สลับธีม"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="lesson-hero">
+      <nav class="breadcrumb" aria-label="ตำแหน่ง">
+        <a href="./">หน้าแรก</a><span aria-hidden="true">›</span><span>สำหรับอาจารย์</span>
+      </nav>
+      <h1>รวมคะแนนทั้งห้อง</h1>
+      <p class="lesson-subtitle">เลือกไฟล์ผลการเรียน (.xlsx หรือ .json) ที่นักศึกษาส่งมาหลายไฟล์พร้อมกัน แล้วดาวน์โหลดเป็น Excel ตารางเดียว</p>
+    </section>
+
+    <label class="card dropzone" id="dropzone">
+      <input type="file" id="file-input" accept=".xlsx,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple class="visually-hidden">
+      <span class="dropzone-icon" aria-hidden="true">📥</span>
+      <b>ลากไฟล์มาวางที่นี่ หรือแตะเพื่อเลือกไฟล์</b>
+      <span class="small muted">เลือกได้หลายไฟล์ · ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ใด</span>
+    </label>
+
+    <div class="teacher-bar" id="teacher-bar" hidden>
+      <p class="small" id="class-status" role="status"></p>
+      <span class="header-spacer"></span>
+      <button class="btn btn-primary" type="button" id="download-btn">⬇ ดาวน์โหลด Excel ทั้งห้อง</button>
+      <button class="btn" type="button" id="clear-btn">ล้างรายการ</button>
+    </div>
+    <div id="file-errors"></div>
+
+    <section class="section" id="students-sec" hidden aria-labelledby="students-title">
+      <h2 id="students-title">นักศึกษา</h2>
+      <div class="table-wrap"><table class="data" id="students-table"></table></div>
+    </section>
+
+    <section class="section" id="lessons-sec" hidden aria-labelledby="lessons-title">
+      <h2 id="lessons-title">สรุปรายบท</h2>
+      <div class="table-wrap"><table class="data" id="lessons-table"></table></div>
+    </section>
+
+    <div class="callout callout-info" style="margin-top:28px">
+      <span class="callout-icon" aria-hidden="true">ℹ️</span>
+      <div>
+        <span class="callout-title">ข้อสังเกตคืออะไร</span>
+        <p>ระบบตรวจความสอดคล้องเบื้องต้นของแต่ละไฟล์ เช่น สถานะผ่านแต่คะแนนต่ำกว่าเกณฑ์ คะแนนสูงสุดไม่ตรงกับประวัติสอบ หรือไฟล์ Excel ถูกเปิดแล้วบันทึกใหม่ด้วยโปรแกรมอื่น
+          ข้อสังเกตไม่ได้แปลว่าทุจริตเสมอไป และไฟล์ที่ไม่มีข้อสังเกตก็ยังอาจถูกแก้ไขได้ เพราะคะแนนถูกบันทึกในเบราว์เซอร์ของนักศึกษา ควรใช้ประกอบการพิจารณาร่วมกับการสอบหรือการสาธิตต่อหน้า</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© <span data-year></span> <span data-site-name>TRU ESP32 Lab</span></div>
+  </footer>
+
+  <script type="module" src="js/pages/teacher.js"></script>
+</body>
+</html>
