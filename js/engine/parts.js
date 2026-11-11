@@ -14,6 +14,7 @@
 // =============================================================
 import * as THREE from "three";
 import { ESP32_PINS } from "./esp32-pins.js";
+import { UNO_PINS } from "./uno-pins.js";
 import { resistorBands, formatOhms, GOLD } from "./resistor-colors.js";
 export { RESISTOR_COLORS, GOLD, SILVER, resistorBands, formatOhms } from "./resistor-colors.js";
 
@@ -1871,4 +1872,204 @@ export function createRouter(o = {}) {
       return linked || live.length > 0;
     },
   };
+}
+
+// =============================================================
+// Arduino UNO R3 — วางบนโต๊ะข้างเบรดบอร์ด ต่อสายจัมเปอร์ตัวผู้เสียบลงหัวต่อตัวเมีย
+// แกน: x = ความยาว (พอร์ต USB อยู่ด้าน −x), z = ความกว้าง (หัวต่อดิจิทัลอยู่ด้าน −z)
+// =============================================================
+export const UNO_DIMS = { length: 68.58, width: 53.34, thickness: 1.6, headerH: 8.5, pitch: 2.54 };
+
+export function createUnoR3(o = {}) {
+  const D = UNO_DIMS;
+  const L = D.length, W = D.width, T = D.thickness;
+  const top = T / 2;
+  const g = new THREE.Group();
+  g.name = "Arduino UNO R3";
+  const pickables = [];
+  const pick = (mesh, info) => { pickables.push({ mesh, info }); return mesh; };
+  const mx = (m) => (m - 1350) * 0.0254;   // mil → x
+  const mz = (m) => (1050 - m) * 0.0254;   // mil → z
+
+  // ---------- PCB ----------
+  const pcb = pcbSlab(L, W, T, 1.5, new THREE.MeshStandardMaterial({ color: 0x00818a, roughness: 0.5, metalness: 0.05 }));
+  g.add(pcb);
+  pick(pcb, {
+    type: "component", id: "pcb", priority: 0,
+    title: "บอร์ด Arduino UNO R3",
+    desc: "บอร์ดไมโครคอนโทรลเลอร์ยอดนิยม ใช้ชิป ATmega328P ทำงานที่ 5 V ขนาด 68.6 × 53.3 มม. มีขาดิจิทัล 14 ขา (PWM 6 ขา) และขาแอนะล็อก 6 ขา",
+  });
+
+  // ---------- ลายสกรีน ----------
+  const S = coarse() ? 24 : 34;
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(L * S);
+  cv.height = Math.round(W * S);
+  const c = cv.getContext("2d");
+  const px = (x) => (x + L / 2) * S;
+  const pz = (z) => (z + W / 2) * S;
+  c.fillStyle = "#f2f6f7";
+  c.strokeStyle = "#f2f6f7";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.font = `600 ${1.05 * S}px "IBM Plex Mono", ui-monospace, monospace`;
+  for (const p of UNO_PINS) {
+    const isTop = p.my > 1000;
+    c.save();
+    c.translate(px(mx(p.mx)), pz(mz(p.my) + (isTop ? 3.4 : -3.4)));
+    c.rotate(-Math.PI / 2);
+    c.textAlign = isTop ? "right" : "left";
+    c.fillText(p.label, 0, 0);
+    c.restore();
+  }
+  c.font = `700 ${2.6 * S}px "IBM Plex Sans Thai", sans-serif`;
+  c.fillText("UNO", px(19), pz(-3));
+  c.font = `600 ${1.5 * S}px "IBM Plex Mono", monospace`;
+  c.fillText("DIGITAL (PWM~)", px(mx(1900)), pz(mz(2000) + 9.5));
+  c.fillText("POWER", px(mx(1350)), pz(mz(100) - 9.5));
+  c.fillText("ANALOG IN", px(mx(2250)), pz(mz(100) - 9.5));
+  c.font = `600 ${1.1 * S}px "IBM Plex Mono", monospace`;
+  c.fillText("L", px(-6), pz(-17.6)); c.fillText("TX", px(-6), pz(-15.6)); c.fillText("RX", px(-6), pz(-13.6));
+  c.fillText("ON", px(24.5), pz(-12.7)); c.fillText("RESET", px(-21.5), pz(-17));
+  c.fillStyle = "#0c3f45";
+  for (const [hx, hz] of [[-19.1, -24.1], [-20.3, 24.1], [32.3, -16.5], [32.3, 11.4]]) {
+    c.beginPath(); c.arc(px(hx), pz(hz), 1.6 * S, 0, Math.PI * 2); c.fill();
+  }
+  g.add(decal(cv, L, W, top + 0.01));
+
+  // ---------- หัวต่อตัวเมีย ----------
+  const headerMat = material("plastic");
+  const holeMat = new THREE.MeshBasicMaterial({ color: 0x050505 });
+  const runs = [
+    { from: 840, n: 10, my: 2000 }, { from: 1900, n: 8, my: 2000 },
+    { from: 1000, n: 8, my: 100 }, { from: 2000, n: 6, my: 100 },
+  ];
+  for (const r of runs) {
+    const len = r.n * D.pitch;
+    g.add(box(len, D.headerH, D.pitch, headerMat, mx(r.from) + len / 2 - D.pitch / 2, top + D.headerH / 2, mz(r.my)));
+  }
+  const holes = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.05, 1), holeMat, UNO_PINS.length);
+  const m4 = new THREE.Matrix4();
+  const pins = [];
+  UNO_PINS.forEach((p, i) => {
+    const x = mx(p.mx), z = mz(p.my);
+    m4.makeTranslation(x, top + D.headerH + 0.03, z);
+    holes.setMatrixAt(i, m4);
+    const hit = hitBox(D.pitch, D.headerH + 2, 3.2, x, top + D.headerH / 2, z);
+    g.add(hit);
+    pick(hit, { type: "pin", id: p.id, pin: p, priority: 10 });
+    const isTop = p.my > 1000;
+    pins.push({
+      id: p.id, data: p, instance: i,
+      top: new THREE.Vector3(x, top + D.headerH, z),     // ปากรูหัวต่อ (เสียบสายจัมเปอร์)
+      tip: new THREE.Vector3(x, top + D.headerH, z),
+      label: new THREE.Vector3(x, top + D.headerH + 1, z + (isTop ? -3.6 : 3.6)),
+    });
+  });
+  holes.instanceMatrix.needsUpdate = true;
+  g.add(holes);
+
+  // ---------- พอร์ต USB-B และแจ็ก DC ----------
+  const usb = box(16, 11, 12, "silver", -L / 2 + 8 - 6.2, top + 5.5, mz(1500));
+  g.add(usb);
+  g.add(box(0.4, 7, 8, "plastic", -L / 2 - 6.25, top + 5.5, mz(1500)));
+  pick(usb, { type: "component", id: "usb", priority: 2, title: "พอร์ต USB-B",
+    desc: "เสียบสาย USB แบบสี่เหลี่ยม (สายเครื่องพิมพ์) เข้าคอมพิวเตอร์ เพื่อจ่ายไฟ 5 V และอัปโหลดโปรแกรม" });
+  const dc = box(13.5, 11, 9, "plastic", -L / 2 + 6.75 - 2, top + 5.5, mz(375));
+  g.add(dc);
+  pick(dc, { type: "component", id: "dc", priority: 2, title: "แจ็ก DC",
+    desc: "รับไฟจากอะแดปเตอร์ 7–12 V เมื่อใช้งานโดยไม่ต่อคอมพิวเตอร์ เรกูเลเตอร์บนบอร์ดจะลดเหลือ 5 V" });
+
+  // ---------- ชิป ATmega328P (DIP-28 บนซ็อกเก็ต) ----------
+  const chipX = mx(1900), chipZ = mz(700);
+  g.add(box(36.5, 1.6, 8.8, "plastic", chipX, top + 0.8, chipZ));
+  const chip = box(35.4, 3.6, 7.4, "chip", chipX, top + 3.4, chipZ);
+  g.add(chip);
+  {
+    const cs = document.createElement("canvas");
+    const s = 30;
+    cs.width = 35.4 * s; cs.height = 7.4 * s;
+    const k = cs.getContext("2d");
+    k.fillStyle = "rgba(220,224,228,0.85)";
+    k.textAlign = "center";
+    k.textBaseline = "middle";
+    k.font = `600 ${2.2 * s}px "IBM Plex Mono", monospace`;
+    k.fillText("ATMEGA328P", cs.width / 2, cs.height / 2);
+    const d = decal(cs, 35.4, 7.4, top + 5.21);
+    d.position.set(chipX, 0, chipZ);
+    d.position.y = top + 5.21;
+    g.add(d);
+  }
+  for (let i = 0; i < 14; i++) for (const sz of [-1, 1]) g.add(box(0.5, 1.2, 0.9, "silver", chipX - 16.5 + i * 2.54, top + 2.2, chipZ + sz * 4.1));
+  pick(chip, { type: "component", id: "mcu", priority: 3, title: "ชิป ATmega328P",
+    desc: "ไมโครคอนโทรลเลอร์ 8 บิต ความเร็ว 16 MHz หน่วยความจำโปรแกรม 32 KB และ RAM 2 KB เก็บและรันโปรแกรมที่เราอัปโหลด" });
+
+  // ---------- ชิ้นส่วนอื่น ----------
+  g.add(box(5, 1, 5, "chip", -12, top + 0.5, -8));                       // ชิปแปลง USB
+  g.add(box(8, 3, 3.4, "silver", 2, top + 1.5, 2));                       // คริสตัล 16 MHz
+  for (const [x, z] of [[-14, 12], [-14, 19]]) {                           // ตัวเก็บประจุ
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 6.5, 20), material("silver"));
+    cap.position.set(x, top + 3.25, z);
+    g.add(cap);
+  }
+  g.add(box(6.5, 1.6, 3.5, "chip", -22, top + 0.8, 8));                  // เรกูเลเตอร์
+  // ICSP 2×3
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+    g.add(box(2.54, 2.5, 2.54, "plastic", 31 + j * 2.54, top + 1.25, -2.54 + i * 2.54));
+    g.add(box(0.64, 6, 0.64, "gold", 31 + j * 2.54, top + 3, -2.54 + i * 2.54));
+  }
+  // ปุ่ม RESET
+  const rb = new THREE.Group();
+  rb.add(box(6, 3.4, 6, "silver", 0, 1.7, 0));
+  const rcap = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 1.2, 20), new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.5 }));
+  rcap.position.y = 3.9;
+  rb.add(rcap);
+  rb.position.set(-21.5, top, -21.6);
+  g.add(rb);
+  const rbHit = hitBox(7, 5, 7, -21.5, top + 2.5, -21.6);
+  g.add(rbHit);
+  pick(rbHit, { type: "component", id: "reset", priority: 3, title: "ปุ่ม RESET",
+    desc: "กดเพื่อเริ่มโปรแกรมใหม่ตั้งแต่ setup() โปรแกรมที่อัปโหลดไว้ไม่หายไป" });
+
+  // ---------- LED บนบอร์ด ----------
+  const mkLed = (color, x, z) => {
+    const m = new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: color, emissiveIntensity: 0, roughness: 0.3 });
+    g.add(box(1.6, 0.6, 0.9, m, x, top + 0.3, z));
+    return m;
+  };
+  const ledL = mkLed(0xffb020, -3, -17.6);
+  mkLed(0xffb020, -3, -15.6);
+  mkLed(0xffb020, -3, -13.6);
+  const ledOn = mkLed(0x3cff6a, 27.5, -12.7);
+  const lLight = new THREE.PointLight(0xffb020, 0, 16, 2);
+  lLight.position.set(-3, top + 2, -17.6);
+  g.add(lLight);
+  const ledHit = hitBox(3, 2, 2.4, -3, top + 0.6, -17.6);
+  g.add(ledHit);
+  pick(ledHit, { type: "component", id: "led-l", priority: 3, title: "LED L (ขา 13)",
+    desc: "LED บนบอร์ดต่อกับขาดิจิทัล 13 สั่งติด/ดับด้วย digitalWrite(13, HIGH/LOW) หรือใช้ชื่อ LED_BUILTIN" });
+
+  if (o.position) g.position.set(...o.position);
+  if (o.rotationY) g.rotation.y = o.rotationY;
+
+  const api = {
+    kind: "uno",
+    object: g,
+    pickables,
+    pins,
+    onboardLedPin: 13,
+    pinById: (id) => pins.find((p) => p.id === id) ?? null,
+    pinByGpio: (gpio) => pins.find((p) => p.data.gpio === gpio) ?? null,
+    setMarkers() {},
+    setSelected() {},
+    setOnboardLed(level) {
+      const v = Math.max(0, Math.min(1, level));
+      ledL.emissiveIntensity = v * 4;
+      lLight.intensity = v * 50;
+    },
+    setPower(on) { ledOn.emissiveIntensity = on ? 3 : 0; },
+  };
+  api.setPower(o.powered ?? true);
+  api.setOnboardLed(0);
+  return api;
 }

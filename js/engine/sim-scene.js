@@ -18,7 +18,7 @@ import {
   createBreadboard, createESP32DevKit, createLED, createResistor, createWire,
   createSoftShadow, createPushButton, createPotentiometer, createLDR, createTouchPad,
   createPiezo, createServo, createUltrasonic, createLCD, createRGBLed, createOLED,
-  createDHT22, createSoilSensor, createRelay, createPIR, createKeypad, createRC522, createRouter, ESP32_DIMS,
+  createDHT22, createSoilSensor, createRelay, createPIR, createKeypad, createRC522, createRouter, ESP32_DIMS, createUnoR3, UNO_DIMS,
 } from "./parts.js";
 
 // ชนิดชิ้นส่วนที่วางบนเบรดบอร์ดได้ — เพิ่มชนิดใหม่ที่นี่ (ดู README)
@@ -105,6 +105,14 @@ export function buildCircuit(view, circuit) {
     rows,
     dual,
     hole(ref) {
+      // "U:5V", "U:D13", "U:A0" = ปากรูหัวต่อของบอร์ด UNO
+      const u = /^U:(.+)$/.exec(ref);
+      if (u) {
+        const p = board?.pinById?.(u[1]);
+        if (!p) throw new Error(`ไม่พบขา "${u[1]}" บนบอร์ด UNO`);
+        board.object.updateMatrix();
+        return p.top.clone().applyMatrix4(board.object.matrix);
+      }
       const m = /^([12]):(.+)$/.exec(ref);
       const which = m?.[1] === "2" ? bb2 : bb1;
       if (!which) throw new Error(`รู "${ref}" อ้างถึงเบรดบอร์ดแผ่นที่ 2 แต่วงจรนี้มีแผ่นเดียว (ตั้ง breadboard.count: 2)`);
@@ -118,21 +126,42 @@ export function buildCircuit(view, circuit) {
     backZ: bb1.zOfCol("a") + bb1.object.position.z,
   };
 
-  // ---------- ESP32 คร่อมเบรดบอร์ด ----------
-  const board = createESP32DevKit();
-  const startRow = circuit.board?.row ?? 5;
-  const D = ESP32_DIMS;
-  // flip: true = กลับบอร์ด 180° ให้แถวซ้าย (EN…VIN) มาอยู่คอลัมน์ b ซึ่งเสียบสายได้ (ต้องใช้ VIN 5 V หรือขา ADC1)
-  //   ขา L ลำดับ i อยู่แถว row + 14 − i เช่น VIN = แถว row, GND = row+1, D13 = row+2
-  const flip = !!circuit.board?.flip;
-  board.object.position.set(
-    flip ? bb.xOfRow(startRow) + 14 * D.pitch + D.pinX0 : bb.xOfRow(startRow) - D.pinX0,
-    D.thickness / 2 + 2.5,                       // ฐานพลาสติกหัวเข็มวางบนผิวเบรดบอร์ด
-    dual ? 0 : (bb.zOfCol("b") + bb.zOfCol("j")) / 2,
-  );
-  if (flip) board.object.rotation.y = Math.PI;
-  root.add(board.object);
-  items.set("esp", board);
+  let board;
+  if (circuit.board?.type === "uno") {
+    // ---------- Arduino UNO R3 วางบนโต๊ะด้านหลังเบรดบอร์ด หมุนให้หัวต่อดิจิทัลหันเข้าหาเบรดบอร์ด ----------
+    board = createUnoR3();
+    const U = UNO_DIMS;
+    const at = circuit.board.at ?? {};
+    board.object.rotation.y = at.rotation ?? Math.PI;
+    board.object.position.set(
+      at.x ?? bb.xOfRow(at.row ?? 12),
+      -8.6 + 1.6 + U.thickness / 2,                 // วางบนโต๊ะ (ระดับเดียวกับฐานเบรดบอร์ด)
+      at.z ?? bb.backZ - 3 * 2.54 - 7 - U.width / 2,
+    );
+    board.object.updateMatrixWorld(true);
+    root.add(board.object);
+    const sh = createSoftShadow(U.length + 10, U.width + 10, { y: -8.55, opacity: 0.3 });
+    sh.position.x = board.object.position.x;
+    sh.position.z = board.object.position.z;
+    root.add(sh);
+    items.set("uno", board);
+  } else {
+    // ---------- ESP32 คร่อมเบรดบอร์ด ----------
+    board = createESP32DevKit();
+    const startRow = circuit.board?.row ?? 5;
+    const D = ESP32_DIMS;
+    // flip: true = กลับบอร์ด 180° ให้แถวซ้าย (EN…VIN) มาอยู่คอลัมน์ b ซึ่งเสียบสายได้ (ต้องใช้ VIN 5 V หรือขา ADC1)
+    //   ขา L ลำดับ i อยู่แถว row + 14 − i เช่น VIN = แถว row, GND = row+1, D13 = row+2
+    const flip = !!circuit.board?.flip;
+    board.object.position.set(
+      flip ? bb.xOfRow(startRow) + 14 * D.pitch + D.pinX0 : bb.xOfRow(startRow) - D.pinX0,
+      D.thickness / 2 + 2.5,                       // ฐานพลาสติกหัวเข็มวางบนผิวเบรดบอร์ด
+      dual ? 0 : (bb.zOfCol("b") + bb.zOfCol("j")) / 2,
+    );
+    if (flip) board.object.rotation.y = Math.PI;
+    root.add(board.object);
+    items.set("esp", board);
+  }
 
   // ---------- ชิ้นส่วน ----------
   for (const p of circuit.parts ?? []) {
@@ -155,7 +184,7 @@ export function buildCircuit(view, circuit) {
   // ให้เราเตอร์รู้ตำแหน่งเสาอากาศบนบอร์ด
   board.object.updateMatrix();
   const antenna = new THREE.Vector3(-23, 4, 0).applyMatrix4(board.object.matrix);
-  for (const it of items.values()) if (it.kind === "router") it.linkTo(antenna);
+  if (board.kind === "esp32") for (const it of items.values()) if (it.kind === "router") it.linkTo(antenna);
   for (const it of items.values()) it.pickables?.forEach(({ mesh, info }) => view.registerPickable(mesh, info));
 
   // ---------- ชิ้นส่วนที่เคลื่อนไหว (piezo, servo) ----------
@@ -201,7 +230,7 @@ export function buildCircuit(view, circuit) {
         if (it.kind === "led" && it.def?.gpio === gpio) it.setLevel(level * (it.def.brightness ?? 1));
         if (it.kind === "rgb") for (const ch of ["r", "g", "b"]) if (it.def?.gpio?.[ch] === gpio) it.setChannel(ch, level);
       }
-      if (gpio === 2) board.setOnboardLed(level);
+      if (gpio === (board.onboardLedPin ?? 2)) board.setOnboardLed(level);
       for (const f of flows) if (f.gpio === gpio) f.level = level * (f.scale ?? 1);
       updateAnimator();
       return clicked;

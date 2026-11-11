@@ -9,6 +9,11 @@ import { mountQuiz } from "../engine/quiz.js";
 import { highlightLines } from "../engine/highlight.js";
 import * as progress from "../engine/progress.js";
 import { getTool } from "../tools.js";
+import { isUno } from "../board.js";
+import { mountLessonSidebar } from "../engine/lesson-sidebar.js";
+
+// ฉบับ UNO: บทที่ยังไม่มีฉากจำลอง 3 มิติ แท็บที่ 4 เป็นการทดลองใน Wokwi
+const tabsFor = (lesson) => LESSON_TABS.map((t) => (isUno && t.id === "sim" && !lesson.sim ? { ...t, emoji: "🧪", label: "ทดลองใน Wokwi", short: "ทดลอง" } : t));
 
 initChrome();
 
@@ -165,6 +170,8 @@ const RENDERERS = {
   },
 
   sim(lesson) {
+    if (isUno && !lesson.sim) return { html: placeholder("🧪", "ทดลองโค้ดใน Wokwi",
+      "ฉบับ Arduino UNO จะมีวงจรพร้อมโค้ดของบทนี้ให้เปิดใน Wokwi ซึ่งแก้โค้ดแล้วรันได้จริง (กำลังจัดทำ) ระหว่างนี้คัดลอกโค้ดจากแท็บ <strong>อ่านโค้ด</strong> ไปทดลองที่ wokwi.com หรืออัปโหลดลงบอร์ด UNO จริงได้") };
     if (!lesson.sim) return { html: draftNotice("ฉากจำลอง 3 มิติ") };
     return {
       html: `<div class="placeholder" style="padding:60px 20px">กำลังโหลดฉากจำลอง 3 มิติ…</div>`,
@@ -232,7 +239,7 @@ async function renderLesson(lesson) {
     <div style="--cat:${cat.color}">
       <section class="container lesson-hero">
         <nav class="breadcrumb" aria-label="ตำแหน่ง">
-          <a href="./">หน้าแรก</a><span aria-hidden="true">›</span>
+          <a href="lessons.html">บทเรียน${isUno ? " Arduino UNO R3" : " ESP32"}</a><span aria-hidden="true">›</span>
           <span>${escapeHtml(cat.title)}</span><span aria-hidden="true">›</span>
           <span>บทที่ ${Number(lesson.id)}</span>
         </nav>
@@ -249,6 +256,7 @@ async function renderLesson(lesson) {
           ${lesson.duration ? `<span class="chip">⏱ ${lesson.duration} นาที</span>` : ""}
           ${lesson.status === "draft" ? `<span class="chip chip-soon">กำลังจัดทำ</span>` : ""}
           <span id="status-chip"></span>
+          <button class="btn btn-sm sidebar-toggle" type="button" data-sidebar-toggle aria-controls="lesson-sidebar" aria-expanded="false">☰ รายการบท</button>
           <a class="btn btn-sm lesson-pdf" href="print.html?id=${encodeURIComponent(lesson.id)}" target="_blank" rel="noopener">📄 เอกสาร PDF</a>
         </div>
         ${recommendBox(lesson)}
@@ -261,7 +269,7 @@ async function renderLesson(lesson) {
       <div class="tabbar-wrap">
         <div class="container">
           <div class="tabbar" role="tablist" aria-label="ส่วนของบทเรียน">
-            ${LESSON_TABS.map((t) => `
+            ${tabsFor(lesson).map((t) => `
               <button class="tab" role="tab" type="button" id="tab-${t.id}" data-tab="${t.id}"
                 aria-controls="panel-${t.id}" aria-selected="false" tabindex="-1">
                 <span class="tab-emoji" aria-hidden="true">${t.emoji}</span>
@@ -273,7 +281,7 @@ async function renderLesson(lesson) {
       </div>
 
       <div class="container">
-        ${LESSON_TABS.map((t) => `<section class="tab-panel" role="tabpanel" id="panel-${t.id}"
+        ${tabsFor(lesson).map((t) => `<section class="tab-panel" role="tabpanel" id="panel-${t.id}"
           aria-labelledby="tab-${t.id}" tabindex="0" hidden></section>`).join("")}
 
         <nav class="lesson-nav" aria-label="บทก่อนหน้าและถัดไป" id="lesson-nav"></nav>
@@ -354,12 +362,12 @@ async function renderNav(nb, lesson) {
   nav.innerHTML = `
     ${prev ? `<a class="btn" href="lesson.html?id=${encodeURIComponent(prev.id)}">
       <span>←</span><span><span class="nav-label">บทก่อนหน้า</span>${escapeHtml(prev.title)}</span></a>`
-      : `<a class="btn" href="./"><span>←</span><span><span class="nav-label">กลับ</span>หน้าแรก</span></a>`}
+      : `<a class="btn" href="lessons.html"><span>←</span><span><span class="nav-label">กลับ</span>รายการบทเรียน</span></a>`}
     ${next && blockerOf(next.id, allLessons) ? `<a class="btn next is-locked" href="#quiz">
       <span><span class="nav-label">🔒 บทถัดไป: ${escapeHtml(next.title)}</span>ผ่านแบบทดสอบบทนี้ ≥ ${lesson.quiz?.passPercent ?? SITE.passPercent}% เพื่อปลดล็อก</span><span>📝</span></a>`
     : next ? `<a class="btn btn-primary next" href="lesson.html?id=${encodeURIComponent(next.id)}">
       <span><span class="nav-label">บทถัดไป</span>${escapeHtml(next.title)}</span><span>→</span></a>`
-      : `<a class="btn btn-primary next" href="./"><span><span class="nav-label">จบทุกบทแล้ว 🎉</span>กลับหน้าแรก</span><span>→</span></a>`}`;
+      : `<a class="btn btn-primary next" href="progress.html"><span><span class="nav-label">จบทุกบทแล้ว 🎉</span>ดูความก้าวหน้า</span><span>→</span></a>`}`;
 }
 
 // บทที่แนะนำให้เรียนก่อนแต่ยังไม่ผ่าน: เป็นคำแนะนำ เปิดเรียนบทนี้ต่อได้ตามปกติ
@@ -388,7 +396,7 @@ function renderLocked(lesson, blocker) {
       ให้ได้อย่างน้อย ${blocker.quiz?.passPercent ?? SITE.passPercent}% ก่อน</p>
     <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <a class="btn btn-primary" href="lesson.html?id=${encodeURIComponent(blocker.id)}#quiz">ไปทำแบบทดสอบบทที่ ${Number(blocker.id)}</a>
-      <a class="btn" href="./">กลับหน้าแรก</a>
+      <a class="btn" href="lessons.html">กลับรายการบทเรียน</a>
     </p>
   </div>`;
 }
@@ -399,6 +407,12 @@ async function main() {
   try {
     const lesson = await loadLesson(id);
     allLessons = await loadAllLessons();
+    mountLessonSidebar({
+      aside: document.getElementById("lesson-sidebar"),
+      backdrop: document.getElementById("sidebar-backdrop"),
+      lessons: allLessons,
+      currentId: lesson.id,
+    });
     const blocker = blockerOf(lesson.id, allLessons);
     if (blocker) return renderLocked(lesson, blocker);
     await renderLesson(lesson);

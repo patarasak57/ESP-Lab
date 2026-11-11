@@ -6,6 +6,7 @@ import { escapeHtml } from "../ui.js";
 import { SITE } from "../config.js";
 import { loadAllLessons, getCategories, getCategory } from "../engine/lessons.js";
 import { renderLessonDoc, fillShots, answerKey, cssString } from "../engine/lesson-doc.js";
+import { isUno } from "../board.js";
 
 const $ = (id) => document.getElementById(id);
 const setup = $("setup"), doc = $("doc"), statusEl = $("print-status");
@@ -139,6 +140,7 @@ async function main() {
     return;
   }
   if (SITE.printAnswerKey) answerToggle.hidden = false;
+  if (isUno && $("hb-title").value === "คู่มือปฏิบัติการ ESP32 และ IoT") $("hb-title").value = "คู่มือปฏิบัติการ Arduino UNO";
   const fromUrl = (new URLSearchParams(location.search).get("ids") ?? "").split(",").filter(Boolean);
   renderList(new Set(fromUrl.length ? fromUrl : lessons.map((l) => l.id)));
   if (fromUrl.length && new URLSearchParams(location.search).has("build")) build();

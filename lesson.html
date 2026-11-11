@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>บทเรียน · TRU ESP32 Lab</title>
+  <title>บทเรียน · TRU Maker Lab</title>
   <meta name="theme-color" content="#0b7a80">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="js/theme-init.js"></script>
@@ -22,24 +22,28 @@
     <div class="container">
       <a class="brand" href="./">
         <img class="brand-logo" src="assets/favicon.svg" alt="" width="30" height="30">
-        <span class="brand-name" data-site-name>TRU ESP32 Lab</span>
+        <span class="brand-name" data-site-name>TRU Maker Lab</span>
       </a>
       <span class="header-spacer"></span>
       <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="สลับธีม"></button>
     </div>
   </header>
 
-  <main id="lesson-root">
-    <div class="container" style="padding-top:24px">
-      <div class="skeleton" style="height:28px;width:40%;margin-bottom:12px"></div>
-      <div class="skeleton" style="height:44px;width:70%;margin-bottom:24px"></div>
-      <div class="skeleton" style="height:240px"></div>
-    </div>
-  </main>
+  <div class="lesson-shell">
+    <aside class="lesson-sidebar" id="lesson-sidebar" aria-label="รายการบทเรียน"></aside>
+    <main id="lesson-root">
+      <div class="container" style="padding-top:24px">
+        <div class="skeleton" style="height:28px;width:40%;margin-bottom:12px"></div>
+        <div class="skeleton" style="height:44px;width:70%;margin-bottom:24px"></div>
+        <div class="skeleton" style="height:240px"></div>
+      </div>
+    </main>
+  </div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
   <footer class="site-footer">
     <div class="container">
-      © <span data-year></span> <span data-site-name>TRU ESP32 Lab</span>
+      © <span data-year></span> <span data-site-name>TRU Maker Lab</span>
     </div>
   </footer>
 

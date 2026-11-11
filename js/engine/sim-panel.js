@@ -9,6 +9,7 @@ import { createScene } from "./scene3d.js";
 import { preloadPartFonts } from "./parts.js";
 import { buildCircuit } from "./sim-scene.js";
 import { createSimulator } from "./simulator.js";
+import { unoPinName } from "./uno-pins.js";
 import { highlightLines } from "./highlight.js";
 import { partInfoHtml } from "./part-info.js";
 import { createPhone } from "./phone.js";
@@ -85,7 +86,9 @@ export async function mountSimPanel(panel, lesson) {
   infoEl.innerHTML = partInfoHtml(null);
 
   // ---------- simulator ----------
-  const sim = createSimulator();
+  const isUnoBoard = simDef.circuit?.board?.type === "uno";
+  const sim = createSimulator({ adcBits: isUnoBoard ? 10 : 12 });
+  const pname = (g) => (isUnoBoard ? unoPinName(g) : `GPIO ${g}`);
   const watch = simDef.watch ?? [];
 
   // ---------- 3D ----------
@@ -368,29 +371,29 @@ export async function mountSimPanel(panel, lesson) {
       const lv = s.level;
       const inp = sim.getInput(g);
       if (inp.temp !== undefined) {
-        return `<span class="chip pin-state in">GPIO ${g}: ${inp.dhtFail ? "อ่านไม่ได้" : `${inp.temp} °C · ${inp.hum} %`}</span>`;
+        return `<span class="chip pin-state in">${pname(g)}: ${inp.dhtFail ? "อ่านไม่ได้" : `${inp.temp} °C · ${inp.hum} %`}</span>`;
       }
       const hasInput = inp.touch !== undefined || inp.analog !== undefined || inp.pulseUs !== undefined || (inp.digital !== undefined && inp.digital !== null);
       if (!s.configured && s.mode !== "OUTPUT" && !hasInput && !sim.servoAttached(g) && !toneMap.get(g)) {
-        return `<span class="chip pin-state">GPIO ${g}: ยังไม่ตั้งค่า</span>`;
+        return `<span class="chip pin-state">${pname(g)}: ยังไม่ตั้งค่า</span>`;
       }
-      if (sim.servoAttached(g)) return `<span class="chip pin-state on">GPIO ${g}: servo ${Math.round(sim.servoAngle(g))}°</span>`;
-      if (toneMap.get(g)) return `<span class="chip pin-state on">GPIO ${g}: tone ${toneMap.get(g)} Hz</span>`;
+      if (sim.servoAttached(g)) return `<span class="chip pin-state on">${pname(g)}: servo ${Math.round(sim.servoAngle(g))}°</span>`;
+      if (toneMap.get(g)) return `<span class="chip pin-state on">${pname(g)}: tone ${toneMap.get(g)} Hz</span>`;
       if (s.mode !== "OUTPUT" && inp.pulseUs !== undefined) {
-        return `<span class="chip pin-state in">GPIO ${g}: echo ${Math.round(inp.pulseUs)} µs</span>`;
+        return `<span class="chip pin-state in">${pname(g)}: echo ${Math.round(inp.pulseUs)} µs</span>`;
       }
       if (s.mode !== "OUTPUT" && inp.touch !== undefined) {
-        return `<span class="chip pin-state in">GPIO ${g}: touch ≈ ${inp.touch ? 15 : 72}</span>`;
+        return `<span class="chip pin-state in">${pname(g)}: touch ≈ ${inp.touch ? 15 : 72}</span>`;
       }
       if (s.mode !== "OUTPUT" && inp.analog !== undefined) {
-        return `<span class="chip pin-state in">GPIO ${g}: ADC ${sim.analogRead(g)}</span>`;
+        return `<span class="chip pin-state in">${pname(g)}: ADC ${sim.analogRead(g)}</span>`;
       }
       if (s.mode !== "OUTPUT") {
         const v = sim.digitalRead(g);
-        return `<span class="chip pin-state in ${v ? "" : "low"}">GPIO ${g}: ${v ? "HIGH" : "LOW"} (อินพุต)</span>`;
+        return `<span class="chip pin-state in ${v ? "" : "low"}">${pname(g)}: ${v ? "HIGH" : "LOW"} (อินพุต)</span>`;
       }
       const txt = s.pwm ? `PWM ${Math.round(lv * 100)}%` : lv ? "HIGH" : "LOW";
-      return `<span class="chip pin-state ${lv > 0 ? "on" : ""}">GPIO ${g}: ${txt}</span>`;
+      return `<span class="chip pin-state ${lv > 0 ? "on" : ""}">${pname(g)}: ${txt}</span>`;
     }).join(" ");
   }
   sim.on("pin", (g, s) => {

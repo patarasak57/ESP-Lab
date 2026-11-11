@@ -2,7 +2,12 @@
 // lessons.js — โหลดบทเรียนจากทะเบียน (data-driven)
 // engine ไม่รู้จักบทใดเป็นพิเศษ: อ่านจาก /js/lessons/index.js เท่านั้น
 // =============================================================
-import { CATEGORIES, LESSONS } from "../lessons/index.js";
+import { CATEGORIES, LESSONS as LESSONS_ESP32, LESSONS_UNO } from "../lessons/index.js";
+import { isUno } from "../board.js";
+
+/** ทะเบียนบทของบอร์ดที่เลือก (ESP32 หรือ UNO) */
+export const LESSONS = isUno ? LESSONS_UNO : LESSONS_ESP32;
+export const registry = () => LESSONS;
 
 const cache = new Map();
 
@@ -16,7 +21,7 @@ export async function loadLesson(id) {
   const entry = LESSONS.find((l) => l.id === id);
   if (!entry) throw new Error(`ไม่พบบทเรียน id="${id}" ในทะเบียน`);
   const mod = await import(resolve(entry.file));
-  const lesson = validate(mod.default, entry);
+  const lesson = validate(await mod.default, entry);
   cache.set(id, lesson);
   return lesson;
 }
@@ -55,6 +60,7 @@ export function lessonIds() { return LESSONS.map((l) => l.id); }
 // ตรวจข้อมูลขั้นต่ำและเติมค่าเริ่มต้น เพื่อให้หน้าเว็บไม่พังถ้าบทยังเขียนไม่ครบ
 function validate(lesson, entry) {
   if (!lesson || typeof lesson !== "object") throw new Error(`ไฟล์ ${entry.file} ต้อง export default เป็น object`);
+  if (entry.title && lesson.title && entry.title !== lesson.title) console.warn(`บท ${entry.file}: title ในทะเบียน ("${entry.title}") ไม่ตรงกับในไฟล์บท ("${lesson.title}")`);
   if (lesson.id !== entry.id) console.warn(`บท ${entry.file}: id ในไฟล์ (${lesson.id}) ไม่ตรงกับทะเบียน (${entry.id}) — ใช้ค่าจากทะเบียน`);
   return {
     icon: "📘",

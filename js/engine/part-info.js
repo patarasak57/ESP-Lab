@@ -11,6 +11,17 @@ export function partInfoHtml(info) {
   }
   if (info.type === "pin") {
     const p = info.pin;
+    if (p.board === "uno") {
+      const code = p.gpio === null ? "" : p.id.startsWith("A") ? `analogRead(${p.id});` : /^D\d/.test(p.id) ? `pinMode(${p.gpio}, OUTPUT);` : "";
+      return `
+      <div class="info-kicker">ขา · ${escapeHtml(p.header)}</div>
+      <h2><span class="pin-tag kind-${p.kind}"><span>${escapeHtml(p.label)}</span></span>
+        <span class="chip">${escapeHtml(PIN_KIND_LABEL[p.kind])}</span></h2>
+      ${p.funcs.length ? `<ul class="func-list">${p.funcs.map((f) => `<li class="chip">${escapeHtml(f)}</li>`).join("")}</ul>` : ""}
+      <p>${escapeHtml(p.note)}</p>
+      ${p.warn ? `<div class="callout callout-warn" style="margin:0"><span class="callout-icon">⚠️</span><div><p>${escapeHtml(p.warn)}</p></div></div>` : ""}
+      ${code ? `<p class="small muted" style="margin:12px 0 0">ใช้ในโค้ด: <code>${escapeHtml(code)}</code></p>` : ""}`;
+    }
     const sideName = p.side === "L" ? "แถวซ้าย" : "แถวขวา";
     return `
       <div class="info-kicker">ขา · ${sideName} ลำดับที่ ${p.index + 1}</div>

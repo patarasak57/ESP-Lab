@@ -6,7 +6,7 @@
 // =============================================================
 import { SITE } from "../config.js";
 import * as progress from "./progress.js";
-import { LESSONS } from "../lessons/index.js";
+import { LESSONS } from "./lessons.js";
 
 export const hasQuiz = (lesson) => (lesson?.quiz?.questions?.length ?? 0) > 0;
 

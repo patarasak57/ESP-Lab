@@ -5,6 +5,7 @@ import { SITE } from "../config.js";
 import * as progress from "./progress.js";
 import { getCategory } from "./lessons.js";
 import { buildXlsx, STYLE } from "./xlsx.js";
+import { board } from "../board.js";
 
 const STATUS = {
   passed: { text: "ผ่านแล้ว", s: STYLE.ok },
@@ -31,6 +32,7 @@ export function buildReportSheets(lessonList) {
       ["ชื่อ–นามสกุล", data.student.name],
       ["รหัสนักศึกษา", data.student.studentId],
       ["ส่งออกเมื่อ", exportedAt],
+      ["ฉบับบอร์ด", board.full],
       ["จำนวนบททั้งหมด", sum.lessonsTotal],
       ["ผ่านแล้ว (บท)", sum.lessonsPassed],
       ["กำลังเรียน (บท)", sum.lessonsStarted],
@@ -114,7 +116,7 @@ export function downloadExcel(lessonList) {
   const who = (data.student.studentId || data.student.name || "student").replace(/[^\p{L}\p{N}_-]+/gu, "_");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `esp32lab-${who}-${date}.xlsx`;
+  a.download = `makerlab-${who}-${date}.xlsx`;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
