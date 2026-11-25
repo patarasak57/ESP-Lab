@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>คู่มือรวมเล่ม · TRU ESP32 Lab</title>
+  <meta name="theme-color" content="#0b7a80">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/print.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body class="print-page">
+  <div class="print-toolbar">
+    <div class="print-toolbar-inner">
+      <a class="btn btn-ghost btn-sm" href="./">← หน้าแรก</a>
+      <span class="print-status" id="print-status" role="status">เลือกบทที่ต้องการ แล้วกดสร้างเอกสาร</span>
+      <span class="header-spacer"></span>
+      <button class="btn btn-sm" type="button" id="edit-btn" hidden>✎ เลือกบทใหม่</button>
+      <button class="btn btn-primary btn-sm" type="button" id="print-btn" disabled>⬇ บันทึกเป็น PDF</button>
+    </div>
+    <p class="print-hint">กดปุ่มแล้วเลือกปลายทาง "บันทึกเป็น PDF" (Save as PDF) ขนาดกระดาษ A4 · สารบัญในไฟล์ PDF กดเพื่อไปยังบทได้</p>
+  </div>
+
+  <section class="paper hb-setup" id="setup" aria-labelledby="setup-title">
+    <h1 id="setup-title" style="font-size:1.4rem">คู่มือรวมเล่ม</h1>
+    <p class="muted">รวมหลายบทเป็นเอกสารเล่มเดียว มีปก สารบัญ และเลขหน้า เหมาะสำหรับแจกในงานอบรมหรือใช้เป็นเอกสารประกอบการสอน</p>
+    <div class="field">
+      <label for="hb-title">ชื่อเล่ม</label>
+      <input class="input" id="hb-title" maxlength="80" value="คู่มือปฏิบัติการ ESP32 และ IoT">
+    </div>
+    <div class="field">
+      <label for="hb-sub">คำอธิบายใต้ชื่อ (ไม่บังคับ)</label>
+      <input class="input" id="hb-sub" maxlength="120" placeholder="เช่น เอกสารประกอบการอบรม รุ่นที่ 1">
+    </div>
+    <div class="hb-actions">
+      <button class="btn btn-sm" type="button" data-select="all">เลือกทั้งหมด</button>
+      <button class="btn btn-sm" type="button" data-select="none">ล้าง</button>
+      <label class="print-option" id="answer-toggle" hidden><input type="checkbox"> แนบเฉลยท้ายแต่ละบท</label>
+    </div>
+    <div id="hb-list" class="hb-list"><div class="skeleton" style="height:200px"></div></div>
+    <p class="small muted" id="hb-count"></p>
+    <button class="btn btn-primary" type="button" id="build-btn">สร้างเอกสาร</button>
+  </section>
+
+  <main class="paper" id="doc" hidden></main>
+
+  <script type="module" src="js/pages/handbook.js"></script>
+</body>
+</html>

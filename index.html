@@ -47,9 +47,9 @@
           </p>
         </div>
 
-        <aside class="card panel progress-card" aria-labelledby="progress-title">
+        <aside class="card panel progress-card" id="progress" aria-labelledby="progress-title">
           <h2 id="progress-title">ความก้าวหน้าของฉัน</h2>
-          <p class="small muted" style="margin:0">บันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น — ส่งออกเป็นไฟล์เพื่อส่งอาจารย์</p>
+          <p class="small muted" style="margin:0">บันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น — ส่งออกเป็นไฟล์ Excel เพื่อส่งอาจารย์</p>
           <div class="progress-summary">
             <span><span class="big" id="progress-percent">0%</span></span>
             <span class="small muted" id="progress-text">ผ่าน 0 จาก 0 บท</span>
@@ -68,14 +68,15 @@
             </div>
           </div>
           <div class="progress-actions">
-            <button class="btn btn-primary" type="button" id="export-btn">⬇ ส่งออกผลเป็นไฟล์ JSON</button>
+            <button class="btn btn-primary" type="button" id="export-btn">⬇ ส่งออกผลเป็น Excel</button>
             <button class="btn btn-danger" type="button" id="reset-btn">↺ รีเซ็ตความก้าวหน้า</button>
           </div>
+          <p class="small muted export-alt">ต้องการข้อมูลดิบ? <button class="link-btn" type="button" id="export-json-btn">ส่งออกเป็น JSON</button></p>
         </aside>
       </div>
     </section>
 
-    <section class="section container" aria-labelledby="tools-title">
+    <section class="section container" id="tools" aria-labelledby="tools-title">
       <div class="section-head">
         <h2 id="tools-title">เครื่องมือโต้ตอบ</h2>
         <p>ทดลองหลักการก่อนลงมือต่อวงจรจริง</p>
@@ -83,13 +84,29 @@
       <div class="tool-grid" id="tool-grid"></div>
     </section>
 
-    <section class="section container" aria-labelledby="lessons-title">
+    <section class="section container" id="lessons" aria-labelledby="lessons-title">
       <div class="section-head">
         <h2 id="lessons-title">บทเรียน</h2>
         <p>เรียงตามลำดับที่แนะนำ แต่ละบทมี 5 แท็บ: หลักการ · ต่อวงจร · โค้ด · จำลอง 3 มิติ · ทดสอบ</p>
       </div>
       <div id="lesson-list">
         <div class="skeleton" style="height:120px"></div>
+      </div>
+    </section>
+
+    <section class="section container" id="extras" aria-labelledby="extras-title">
+      <div class="section-head">
+        <h2 id="extras-title">เอกสารและงานอบรม</h2>
+      </div>
+      <div class="extra-links">
+        <a class="card extra-link" href="handbook.html">
+          <span class="x-icon" aria-hidden="true">📚</span>
+          <div><h3>คู่มือรวมเล่ม (PDF)</h3><p>เลือกหลายบทรวมเป็นเอกสารเล่มเดียว มีปก สารบัญ และเลขหน้า สำหรับแจกในงานอบรม</p></div>
+        </a>
+        <a class="card extra-link" href="teacher.html">
+          <span class="x-icon" aria-hidden="true">📊</span>
+          <div><h3>รวมคะแนนทั้งห้อง (สำหรับอาจารย์)</h3><p>รวมไฟล์ Excel หรือ JSON ที่นักศึกษาส่งมา เป็นตารางเดียวทั้งห้อง พร้อมข้อสังเกตความผิดปกติ</p></div>
+        </a>
       </div>
     </section>
   </main>

@@ -4,7 +4,7 @@
 import { initChrome, toast, escapeHtml } from "../ui.js";
 import { SITE, LESSON_TABS } from "../config.js";
 import { loadLesson, loadAllLessons, getCategory, neighbors } from "../engine/lessons.js";
-import { blockerOf } from "../engine/access.js";
+import { blockerOf, pendingRecommended } from "../engine/access.js";
 import { mountQuiz } from "../engine/quiz.js";
 import { highlightLines } from "../engine/highlight.js";
 import * as progress from "../engine/progress.js";
@@ -249,7 +249,9 @@ async function renderLesson(lesson) {
           ${lesson.duration ? `<span class="chip">⏱ ${lesson.duration} นาที</span>` : ""}
           ${lesson.status === "draft" ? `<span class="chip chip-soon">กำลังจัดทำ</span>` : ""}
           <span id="status-chip"></span>
+          <a class="btn btn-sm lesson-pdf" href="print.html?id=${encodeURIComponent(lesson.id)}" target="_blank" rel="noopener">📄 เอกสาร PDF</a>
         </div>
+        ${recommendBox(lesson)}
         ${lesson.objectives?.length ? `<div class="card objectives">
           <h2>🎯 เมื่อจบบทนี้ ผู้เรียนจะสามารถ</h2>
           <ul>${lesson.objectives.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}</ul>
@@ -358,6 +360,23 @@ async function renderNav(nb, lesson) {
     : next ? `<a class="btn btn-primary next" href="lesson.html?id=${encodeURIComponent(next.id)}">
       <span><span class="nav-label">บทถัดไป</span>${escapeHtml(next.title)}</span><span>→</span></a>`
       : `<a class="btn btn-primary next" href="./"><span><span class="nav-label">จบทุกบทแล้ว 🎉</span>กลับหน้าแรก</span><span>→</span></a>`}`;
+}
+
+// บทที่แนะนำให้เรียนก่อนแต่ยังไม่ผ่าน: เป็นคำแนะนำ เปิดเรียนบทนี้ต่อได้ตามปกติ
+function recommendBox(lesson) {
+  const pending = pendingRecommended(lesson.id, allLessons);
+  if (!pending.length) return "";
+  return `<div class="callout callout-tip recommend-box">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div>
+      <span class="callout-title">แนะนำให้เรียนบทเหล่านี้ก่อน</span>
+      <p>บทนี้ใช้ความรู้จากบทต่อไปนี้ ถ้ายังไม่ได้เรียนก็อ่านบทนี้ต่อได้เลย</p>
+      <ul class="recommend-list">${pending.map((p) => `<li>
+        <a href="lesson.html?id=${encodeURIComponent(p.id)}">บทที่ ${Number(p.id)} ${escapeHtml(p.title)}</a>
+        ${progress.lessonStatus(p.id) === "started" ? `<span class="chip chip-progress">กำลังเรียน</span>` : ""}
+      </li>`).join("")}</ul>
+    </div>
+  </div>`;
 }
 
 function renderLocked(lesson, blocker) {

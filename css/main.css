@@ -213,6 +213,55 @@ code, kbd, pre { font-family: var(--font-mono); }
 .brand-logo { width: 30px; height: 30px; flex: none; }
 .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .header-spacer { flex: 1; }
+
+/* แถบนำทาง: จอแคบเป็นแผงใต้ header เปิดด้วยปุ่มเมนู, จอกว้างเรียงในแถวเดียว */
+.site-nav { display: none; }
+.site-nav.is-open {
+  display: flex; flex-direction: column; gap: 2px;
+  position: absolute; top: 100%; left: 0; right: 0;
+  max-height: calc(100dvh - var(--header-h));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 8px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-2);
+}
+.nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  width: 100%; min-height: 44px; padding: 0 12px;
+  background: none; border: 0; border-radius: var(--radius-s);
+  color: var(--text-2); font: inherit; font-weight: 500; font-size: 0.95rem;
+  text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.nav-link:hover, .nav-trigger[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
+.nav-link[aria-current] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+.nav-caret { flex: none; transition: transform 0.15s; }
+.nav-trigger[aria-expanded="true"] .nav-caret { transform: rotate(180deg); }
+.nav-menu { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 4px 12px; }
+.nav-menu[hidden] { display: none; }
+.nav-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 6px 12px; border-radius: var(--radius-s);
+  color: var(--text); font-size: 0.925rem; text-decoration: none;
+}
+.nav-menu-item:hover { background: var(--surface-2); }
+.nav-menu-item[aria-current] { color: var(--accent-strong); font-weight: 600; background: var(--accent-soft); }
+.nav-menu-icon { flex: none; width: 20px; height: 20px; color: var(--accent); }
+.nav-menu-icon svg { display: block; width: 100%; height: 100%; }
+.nav-menu-all { margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0; color: var(--accent); font-weight: 500; }
+@media (min-width: 720px) {
+  .btn.nav-toggle { display: none; }
+  .site-nav { display: flex; align-items: center; gap: 2px; margin-left: 12px; }
+  .nav-link { width: auto; min-height: 40px; }
+  .nav-group { position: relative; }
+  .nav-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 1;
+    width: 280px; padding: 6px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .nav-caret { transition: none; } }
 .site-footer {
   text-align: center;
   margin-top: 56px; padding: 28px 0 calc(40px + env(safe-area-inset-bottom));
@@ -347,6 +396,12 @@ dialog.modal::backdrop { background: rgba(5, 10, 15, 0.55); }
 @media (min-width: 420px) { .student-fields { grid-template-columns: 1.4fr 1fr; } }
 .progress-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .progress-actions .btn { flex: 1 1 160px; }
+.export-alt { margin: 10px 0 0; }
+.link-btn {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--accent);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.link-btn:hover { color: var(--accent-strong); }
 
 .section { padding-top: 40px; }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -428,6 +483,7 @@ a.tool-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .lesson-title-row h1 { margin-bottom: 4px; }
 .lesson-subtitle { color: var(--text-2); margin: 0; }
 .lesson-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.lesson-meta .lesson-pdf { margin-left: auto; }
 
 .objectives { margin-top: 16px; padding: 14px 16px; }
 .objectives h2 { font-size: 0.95rem; margin-bottom: 6px; color: var(--text-2); }
@@ -747,6 +803,13 @@ pre.sim-code .ln.running { transition: background 0.15s; }
 .lesson-card.is-locked { opacity: 0.6; cursor: not-allowed; border-left-color: var(--border-strong); filter: grayscale(0.7); }
 .lesson-card.is-locked:hover { transform: none; box-shadow: var(--shadow-1); }
 .chip-lock { color: var(--text-2); background: var(--surface-2); }
+.lesson-card .l-hint { grid-column: 2; display: block; margin-top: 2px; font-size: 0.8rem; color: var(--text-3); }
+.lesson-card .l-hint::before { content: "🧭 "; }
+.recommend-box { margin-top: 16px; }
+.recommend-box p { margin: 0 0 4px; }
+.recommend-list { margin: 0; padding-left: 1.2em; }
+.recommend-list li { margin: 2px 0; }
+.recommend-list .chip { margin-left: 6px; vertical-align: middle; }
 .lesson-nav .btn.is-locked { border-style: dashed; }
 .lesson-nav .btn.is-locked .nav-label { opacity: 1; font-weight: 600; }
 
@@ -930,3 +993,31 @@ pre.sim-code .ln.running { transition: background 0.15s; }
 .phone-notif b { display: block; }
 .pn-icon { font-size: 1.2rem; }
 @keyframes notif-in { from { opacity: 0; transform: translateY(-14px); } }
+
+/* =========================================================
+   หน้าอาจารย์ (teacher.html) + ลิงก์บนหน้าแรก
+   ========================================================= */
+.dropzone {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 28px 16px; border: 2px dashed var(--border-strong); background: var(--surface); cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone:hover, .dropzone.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.dropzone:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dropzone-icon { font-size: 2rem; }
+.teacher-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+.teacher-bar p { margin: 0; }
+.mini-bar { display: inline-block; width: 70px; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; vertical-align: middle; margin-right: 6px; }
+.mini-bar span { display: block; height: 100%; background: var(--accent); }
+details.notes summary { cursor: pointer; list-style: none; }
+details.notes summary::-webkit-details-marker { display: none; }
+details.notes ul { margin: 6px 0 0; padding-left: 1.1em; font-size: 0.85rem; min-width: 220px; }
+#students-table td, #lessons-table td { white-space: nowrap; }
+#students-table td:nth-child(3), #students-table td:last-child, #lessons-table td:nth-child(2) { white-space: normal; }
+.extra-links { display: grid; gap: 12px; }
+@media (min-width: 720px) { .extra-links { grid-template-columns: repeat(2, 1fr); } }
+.extra-link { display: flex; gap: 14px; align-items: flex-start; padding: 16px; color: inherit; text-decoration: none; }
+.extra-link:hover { box-shadow: var(--shadow-2); }
+.extra-link .x-icon { flex: none; font-size: 1.7rem; line-height: 1.2; }
+.extra-link h3 { margin: 0 0 2px; font-size: 1rem; }
+.extra-link p { margin: 0; font-size: 0.875rem; color: var(--text-2); }

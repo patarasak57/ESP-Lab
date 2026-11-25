@@ -1,0 +1,154 @@
+/* =========================================================
+   เอกสารบทเรียน (print.html) — หน้าจอแสดงเป็นแผ่น A4, ตอนพิมพ์ได้ PDF ขนาด A4
+   ใช้สีโหมดสว่างเสมอ (html[data-theme="light"]) เพื่อประหยัดหมึกและอ่านง่ายบนกระดาษ
+   ========================================================= */
+@page {
+  size: A4;
+  margin: 15mm 14mm 16mm;
+  @bottom-left { font: 8pt "IBM Plex Sans Thai", sans-serif; color: #6b7886; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "IBM Plex Sans Thai", sans-serif; color: #6b7886; }
+}
+
+.print-page { background: var(--surface-3); }
+.print-toolbar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg-elev); border-bottom: 1px solid var(--border);
+  padding: 8px var(--gutter);
+}
+.print-toolbar-inner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 210mm; margin: 0 auto; }
+.print-status { font-size: 0.85rem; color: var(--text-2); }
+.print-option { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; min-height: 44px; cursor: pointer; }
+.print-option input { width: 18px; height: 18px; accent-color: var(--accent); }
+.print-hint { max-width: 210mm; margin: 2px auto 0; font-size: 0.78rem; color: var(--text-3); }
+
+.paper {
+  box-sizing: border-box;
+  width: 100%; max-width: 210mm; margin: 20px auto 40px;
+  padding: 15mm 14mm;
+  background: #fff; color: #16202a;
+  box-shadow: var(--shadow-2);
+  font-size: 10.5pt; line-height: 1.65;
+}
+@media (max-width: 600px) { .paper { margin: 0; padding: 18px 16px; box-shadow: none; } }
+
+/* ---------- ปก ---------- */
+.doc-cover { border-left: 6px solid var(--cat); padding: 4px 0 4px 16px; margin-bottom: 22px; }
+.doc-brand { font-weight: 700; color: var(--accent); font-size: 0.9em; }
+.doc-kicker { color: var(--text-2); font-size: 0.9em; margin-top: 8px; }
+.doc-cover h1 { font-size: 22pt; margin: 2px 0 4px; }
+.doc-subtitle { color: var(--text-2); margin: 0 0 12px; }
+.doc-facts { display: grid; gap: 4px; margin: 0 0 12px; font-size: 0.92em; }
+.doc-facts div { display: grid; grid-template-columns: 8.5em 1fr; gap: 8px; }
+.doc-facts dt { color: var(--text-3); }
+.doc-facts dd { margin: 0; }
+.doc-url { font-family: var(--font-mono); font-size: 0.82em; color: var(--accent); word-break: break-all; }
+.doc-objectives { background: var(--surface-2); border-radius: 10px; padding: 10px 14px; }
+.doc-objectives h2 { font-size: 1em; margin: 0 0 4px; }
+.doc-objectives ul { margin: 0; padding-left: 1.2em; }
+
+/* ---------- ส่วนต่าง ๆ ---------- */
+.doc-section { margin-top: 26px; }
+#sec-sim { break-inside: avoid; }
+.doc-section > h2 {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 15pt; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--border);
+  break-after: avoid;
+}
+.doc-num {
+  display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; flex: none;
+  border-radius: 8px; background: var(--accent); color: #fff; font-size: 0.8em;
+}
+.doc-section h3 { font-size: 11.5pt; margin: 18px 0 8px; break-after: avoid; }
+.paper .prose { max-width: none; }
+.paper .prose h2 { font-size: 13pt; break-after: avoid; }
+.paper .callout, .paper .figure, .paper table.data tr, .doc-tool, .doc-q, .doc-notes li { break-inside: avoid; }
+.paper .figure { border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow: visible; }
+.paper .figure svg { max-width: 100%; }
+.paper table.data { border: 1px solid var(--border); font-size: 0.92em; }
+.doc-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 20px; padding-left: 1.2em; margin: 0; }
+.doc-tool { display: flex; gap: 12px; align-items: flex-start; border: 1px dashed var(--border-strong); border-radius: 10px; padding: 10px 14px; margin: 14px 0; }
+.doc-tool p { margin: 2px 0 0; }
+.doc-tool-icon { width: 26px; height: 26px; color: var(--accent); flex: none; }
+.doc-tool-icon svg { width: 100%; height: 100%; }
+.doc-shots-wait { color: var(--text-3); font-size: 0.9em; }
+.doc-shot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; break-inside: avoid; }
+.doc-shot-grid .figure { margin: 0; padding: 6px; }
+@media (max-width: 600px) { .doc-shot-grid { grid-template-columns: 1fr; } }
+.doc-shot img { display: block; width: 100%; height: auto; max-height: 120mm; object-fit: contain; border-radius: 6px; }
+
+/* ---------- โค้ด: พื้นสว่าง ตัดบรรทัดยาว เลขบรรทัดค้างซ้าย ---------- */
+.doc-code-head { font-family: var(--font-mono); font-size: 0.85em; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-bottom: 0; border-radius: 8px 8px 0 0; padding: 4px 12px; }
+.doc-code {
+  margin: 0; padding: 8px 0; border: 1px solid var(--border); border-radius: 0 0 8px 8px;
+  background: #fafbfc; color: #16202a; font-size: 8.6pt; line-height: 1.55;
+  white-space: normal;
+}
+.doc-code .ln {
+  display: block; position: relative; padding: 0 10px 0 4.2em;
+  white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid;
+}
+.doc-code .ln::before {
+  content: attr(data-n); position: absolute; left: 0; width: 3.2em; text-align: right; color: #9aa6b2;
+}
+.doc-code .ln.has-note::before { color: var(--accent); font-weight: 600; }
+.doc-code .tok-comment { color: #5f6b77; font-style: italic; }
+.doc-code .tok-keyword { color: #b0306a; }
+.doc-code .tok-type { color: #1f5fbf; }
+.doc-code .tok-func { color: #8a5a00; }
+.doc-code .tok-const { color: #1d7f43; }
+.doc-code .tok-number { color: #b4530b; }
+.doc-code .tok-string { color: #3f7a12; }
+.doc-notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.doc-notes li { display: grid; grid-template-columns: 2.6em 1fr; gap: 8px; align-items: start; }
+.doc-notes li p { margin: 0; }
+.doc-notes .ln-badge { font-family: var(--font-mono); font-size: 0.85em; text-align: center; background: var(--surface-2); border-radius: 6px; padding: 1px 0; }
+
+/* ---------- แบบทดสอบ ---------- */
+.doc-quiz { padding-left: 1.4em; margin: 0; }
+.doc-q { margin-bottom: 12px; }
+.doc-q > p { margin: 0 0 4px; }
+.doc-choices { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 18px; }
+.doc-choices.tf { grid-template-columns: repeat(4, max-content); }
+.doc-choices .box { display: inline-block; width: 0.9em; height: 0.9em; border: 1.5px solid #6b7886; border-radius: 50%; margin-right: 6px; vertical-align: -0.1em; }
+.doc-answers ol { padding-left: 1.4em; }
+.doc-answers li { margin-bottom: 4px; break-inside: avoid; }
+.doc-error { text-align: center; padding: 40px 0; }
+
+@media print {
+  .print-page { background: #fff; }
+  .print-toolbar { display: none; }
+  .paper { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+  .page-break { break-before: page; margin-top: 0; }
+  a { color: inherit; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* =========================================================
+   คู่มือรวมเล่ม (handbook.html)
+   ========================================================= */
+.hb-setup { font-size: 1rem; }
+.hb-setup[hidden], .paper[hidden] { display: none; }
+.hb-setup .field { margin-bottom: 12px; }
+.hb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.hb-list { display: grid; gap: 10px; margin-bottom: 8px; }
+.hb-cat { border: 1px solid var(--border); border-left: 4px solid var(--cat); border-radius: 10px; padding: 6px 12px 10px; margin: 0; }
+.hb-cat legend { font-weight: 600; padding: 0 4px; }
+.hb-cat legend label, .hb-item { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+.hb-cat input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+@media (min-width: 640px) { .hb-cat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } .hb-cat legend { grid-column: 1 / -1; } }
+
+.hb-front { page: front; }
+.hb-cover { min-height: 120mm; display: flex; flex-direction: column; justify-content: center; border-left: 8px solid var(--accent); padding-left: 20px; margin-bottom: 20px; }
+.hb-cover h1 { font-size: 28pt; line-height: 1.25; margin: 8px 0; }
+.hb-sub { font-size: 14pt; color: var(--text-2); margin: 0 0 8px; }
+.hb-meta { color: var(--text-3); margin: 0; }
+.hb-toc { break-before: page; }
+.hb-toc h2 { font-size: 16pt; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+.hb-toc h3 { font-size: 11pt; margin: 14px 0 4px; color: var(--cat); break-after: avoid; }
+.hb-toc ol { list-style: none; padding: 0; margin: 0; }
+.hb-toc li { break-inside: avoid; }
+.hb-toc a { display: flex; gap: 10px; padding: 3px 0; color: inherit; text-decoration: none; border-bottom: 1px dotted var(--border); }
+.hb-toc a span { color: var(--text-3); min-width: 4.5em; font-variant-numeric: tabular-nums; }
+.hb-lesson { break-before: page; }
+.hb-lesson + .hb-lesson { margin-top: 40px; padding-top: 30px; border-top: 3px dashed var(--border); }
+@media print { .hb-lesson + .hb-lesson { margin-top: 0; padding-top: 0; border-top: 0; } .hb-setup { display: none; } }

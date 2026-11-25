@@ -2,6 +2,7 @@
 // ui.js — ส่วนประกอบที่ทุกหน้าใช้ร่วมกัน: ชื่อเว็บ, ปุ่มธีม, toast, dialog ยืนยัน
 // =============================================================
 import { SITE } from "./config.js";
+import { initNav } from "./nav.js";
 
 const THEME_KEY = `${SITE.storagePrefix}.theme`;
 const THEME_ORDER = ["auto", "light", "dark"];
@@ -25,11 +26,13 @@ function applyTheme(t) {
   document.dispatchEvent(new CustomEvent("themechange", { detail: { theme: t } }));
 }
 
-/** ตั้งค่าส่วนหัวของหน้า: ชื่อเว็บ + ปุ่มสลับธีม */
+/** ตั้งค่าส่วนหัวของหน้า: ชื่อเว็บ + แถบนำทาง + ปุ่มสลับธีม */
 export function initChrome() {
   document.querySelectorAll("[data-site-name]").forEach((el) => (el.textContent = SITE.name));
   document.querySelectorAll("[data-site-tagline]").forEach((el) => (el.textContent = SITE.tagline));
   document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+
+  initNav();
 
   const btn = document.querySelector("[data-theme-toggle]");
   if (btn) {
