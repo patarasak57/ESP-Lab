@@ -2073,3 +2073,297 @@ export function createUnoR3(o = {}) {
   api.setOnboardLed(0);
   return api;
 }
+
+// =============================================================
+// โมดูลเซนเซอร์จากชุดคิต (แผ่น PCB เล็กมีหัวเข็มเรียงแถวเดียว) — ใช้ร่วมกันหลายชนิด
+// variant: rain | mq2 | flame | sound | vibration | tilt | obstacle | rtc
+// pins = รูบนเบรดบอร์ดเรียงในแนวแถว (เช่น j20–j23) แผ่น PCB ยื่นไปทาง +z (ด้านหน้า) ตัวเซนเซอร์อยู่ปลายแผ่น
+// setValue(0–1) = ปริมาณที่วัด (น้ำ แก๊ส เปลวไฟ) • setPressed(true) = เกิดเหตุการณ์ (สั่น เอียง มีวัตถุ เสียงดัง)
+// ไฟ DO บนโมดูลติดเมื่อค่าเกินระดับที่ตั้งด้วยตัวปรับ (threshold 0–1)
+// =============================================================
+const MODULE_SPECS = {
+  rain: {
+    name: "RAIN", pinNames: ["VCC", "GND", "DO", "AO"], d: 30,
+    title: "โมดูลเซนเซอร์น้ำฝน (FC-37 / YL-83)",
+    desc: "แผ่นรับน้ำมีลายทองแดง 2 ชุดสลับกัน น้ำฝนทำให้ความต้านทานระหว่างลายลดลง AO ให้แรงดันแอนะล็อก (แห้ง = สูง, เปียก = ต่ำ) DO เป็น LOW เมื่อน้ำเกินระดับที่ตั้งด้วยตัวปรับสีฟ้า ขา: VCC, GND, DO, AO",
+  },
+  mq2: {
+    name: "MQ-2", pinNames: ["VCC", "GND", "DO", "AO"], d: 34, w: 22,
+    title: "เซนเซอร์แก๊สและควัน MQ-2",
+    desc: "ภายในมีขดลวดความร้อนและสารดีบุกออกไซด์ ความต้านทานลดลงเมื่อเจอแก๊ส LPG มีเทน ไฮโดรเจน หรือควัน AO จึงสูงขึ้นตามความเข้มข้น DO เป็น LOW เมื่อเกินระดับที่ตั้ง ต้องอุ่นเครื่อง 1–2 นาทีและตัวเซนเซอร์จะร้อน ขา: VCC, GND, DO, AO",
+  },
+  flame: {
+    name: "FLAME", pinNames: ["VCC", "GND", "DO", "AO"], d: 30,
+    title: "เซนเซอร์ตรวจจับเปลวไฟ (อินฟราเรด 760–1100 nm)",
+    desc: "ใช้โฟโตทรานซิสเตอร์รับอินฟราเรดจากเปลวไฟ มุมรับประมาณ 60° ระยะไม่เกิน 1 เมตร AO ลดลงเมื่อเปลวไฟใกล้หรือแรงขึ้น DO เป็น LOW เมื่อเจอเปลวไฟ แสงแดดมีอินฟราเรดจึงทำให้จับผิดได้ ขา: VCC, GND, DO, AO",
+  },
+  sound: {
+    name: "SOUND", pinNames: ["VCC", "GND", "DO", "AO"], d: 30,
+    title: "โมดูลเซนเซอร์เสียง (ไมโครโฟน electret)",
+    desc: "ไมโครโฟนแปลงเสียงเป็นสัญญาณไฟฟ้า วงจรเปรียบเทียบ LM393 ทำให้ DO เปลี่ยนสถานะชั่วครู่เมื่อเสียงดังเกินระดับที่ตั้ง เหมาะกับการจับเสียงตบมือหรือเสียงเคาะ ไม่เหมาะกับการวัดระดับเสียงละเอียด ขา: VCC, GND, DO, AO",
+  },
+  vibration: {
+    name: "SW-420", pinNames: ["VCC", "GND", "DO"], d: 30,
+    title: "โมดูลเซนเซอร์สั่นสะเทือน SW-420",
+    desc: "ข้างในหลอดมีสปริงกับแกนโลหะ เมื่อถูกเคาะหรือสั่น หน้าสัมผัสจะเปิด–ปิดถี่ ๆ ทำให้ DO เปลี่ยนสถานะเป็นช่วงสั้น ๆ ปรับความไวได้ด้วยตัวปรับสีฟ้า ขา: VCC, GND, DO",
+  },
+  tilt: {
+    name: "TILT", pinNames: ["VCC", "GND", "DO"], d: 28,
+    title: "โมดูลเซนเซอร์เอียง SW-520D",
+    desc: "ในหลอดมีลูกบอลโลหะ 2 ลูก เมื่อตั้งตรงลูกบอลแตะหน้าสัมผัสจึงต่อวงจร เมื่อเอียงเกินราว 15–45° ลูกบอลกลิ้งออก วงจรเปิด DO จึงเปลี่ยนสถานะ ใช้ตรวจการเอียง ล้ม หรือการยกของ ขา: VCC, GND, DO",
+  },
+  obstacle: {
+    name: "IR", pinNames: ["VCC", "GND", "OUT"], d: 30,
+    title: "โมดูลอินฟราเรดหลบสิ่งกีดขวาง",
+    desc: "LED ใส ส่งอินฟราเรดออกไป ถ้ามีวัตถุอยู่ข้างหน้า แสงจะสะท้อนกลับเข้าตัวรับสีดำ ขา OUT เป็น LOW เมื่อพบวัตถุ ระยะประมาณ 2–30 cm ปรับด้วยตัวปรับสีฟ้า วัตถุสีดำสะท้อนแสงน้อยจึงจับได้ใกล้กว่า ขา: VCC, GND, OUT",
+  },
+  rtc: {
+    name: "DS1302", pinNames: ["VCC", "GND", "CLK", "DAT", "RST"], d: 38, w: 24, lm393: false,
+    title: "โมดูลนาฬิกาเวลาจริง DS1302",
+    desc: "ชิป DS1302 นับวินาที นาที ชั่วโมง วัน เดือน ปี ต่อเนื่องด้วยคริสตัล 32.768 kHz มีถ่าน CR2032 สำรองไฟ เวลาจึงไม่หายเมื่อถอดสาย USB สื่อสารแบบ 3 สาย: CLK, DAT (ข้อมูล), RST (เลือกชิป) ขา: VCC, GND, CLK, DAT, RST",
+  },
+};
+
+function tube(g, pts, color, r = 0.55) {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, r, 6, false), new THREE.MeshStandardMaterial({ color, roughness: 0.6 })));
+}
+
+export function createSensorModule(o = {}) {
+  const spec = MODULE_SPECS[o.variant] ?? MODULE_SPECS.obstacle;
+  const pins = o.pins;
+  const threshold = o.threshold ?? 0.5;
+  const g = new THREE.Group();
+  g.name = spec.title;
+  const x0 = Math.min(...pins.map((p) => p.x)), x1 = Math.max(...pins.map((p) => p.x));
+  const cx = (x0 + x1) / 2, pz = pins[0].z;
+  const y = 9;                                   // ใต้แผ่น PCB สูงจากผิวเบรดบอร์ด
+  const W = Math.max(x1 - x0 + 7, spec.w ?? 16), D = spec.d ?? 30;
+  const zc = D / 2 - 2.5;                        // จุดกึ่งกลางแผ่น (วัดจากแนวขา)
+  const zEnd = D - 2.5;                          // ปลายแผ่นด้านหน้า
+
+  // หัวเข็มตัวผู้ + ฐานพลาสติก
+  for (const p of pins) g.add(box(0.64, y + 1.5, 0.64, "gold", p.x, y / 2 - 0.5, p.z));
+  g.add(box(x1 - x0 + 2.54, 2.5, 2.54, "plastic", cx, y - 1.6, pz));
+
+  // ส่วนบนทั้งหมดอยู่ในกลุ่มเดียว (เซนเซอร์เอียงหมุนกลุ่มนี้)
+  const top = new THREE.Group();
+  top.position.set(cx, y, pz);
+  g.add(top);
+  const pcbMat = new THREE.MeshStandardMaterial({ color: spec.pcb ?? 0x1f5fbf, roughness: 0.55 });
+  top.add(box(W, 1.6, D, pcbMat, 0, 0.8, zc));
+
+  // ลายสกรีน: ชื่อขาใกล้หัวเข็ม ชื่อโมดูลที่ปลายแผ่น
+  const S = 10;
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(W * S); cv.height = Math.round(D * S);
+  const k = cv.getContext("2d");
+  k.fillStyle = "#f2f4f7";
+  k.textAlign = "center";
+  k.font = '600 17px "IBM Plex Mono", monospace';
+  pins.forEach((p, i) => k.fillText(spec.pinNames[i] ?? "", (p.x - x0 + (W - (x1 - x0)) / 2) * S, 5.6 * S));
+  k.font = '600 26px "IBM Plex Mono", monospace';
+  k.fillText(spec.name, cv.width / 2, D * S - 1.2 * S);
+  const silk = decal(cv, W, D, 1.62);
+  silk.position.z = zc;
+  top.add(silk);
+
+  // วงจรเปรียบเทียบ LM393 + ตัวปรับ + ไฟ PWR / DO
+  let doMat = null;
+  if (spec.lm393 !== false) {
+    top.add(box(5, 1.4, 4, "chip", -2.2, 2.3, 9.5));
+    top.add(box(6, 4.6, 6, new THREE.MeshStandardMaterial({ color: 0x2f6fe0, roughness: 0.45 }), 2.6, 3.9, 15.5));
+    const screw = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.6, 14), material("gold"));
+    screw.position.set(2.6, 6.5, 15.5);
+    top.add(screw);
+    const pwr = new THREE.MeshStandardMaterial({ color: 0x661111, emissive: 0xff3030, emissiveIntensity: 1.2 });
+    top.add(box(1.6, 0.8, 1.2, pwr, -W / 2 + 2.4, 2, 4.5));
+    doMat = new THREE.MeshStandardMaterial({ color: 0x144a1c, emissive: 0x30ff60, emissiveIntensity: 0 });
+    top.add(box(1.6, 0.8, 1.2, doMat, W / 2 - 2.4, 2, 4.5));
+  }
+
+  // ---------- ตัวเซนเซอร์ตามชนิด ----------
+  const world = (dx, wy, dz) => new THREE.Vector3(cx + dx, wy, pz + dz);   // พิกัดโลก (สำหรับของที่วางบนโต๊ะ)
+  const table = -8.5;
+  let apply = () => {};
+  if (o.variant === "rain") {
+    // หัวเข็ม 2 ขาที่ปลายแผ่น + แผ่นรับน้ำวางบนโต๊ะด้านหน้า
+    for (const dx of [-1.27, 1.27]) top.add(box(0.64, 6, 0.64, "gold", dx, 4, zEnd - 2.5));
+    const pc = world(0, table, zEnd + 34);
+    const pv = document.createElement("canvas");
+    pv.width = 400; pv.height = 540;
+    const q = pv.getContext("2d");
+    q.fillStyle = "#16233a"; q.fillRect(0, 0, 400, 540);
+    q.strokeStyle = "#c9ced6"; q.lineWidth = 9;
+    q.beginPath(); q.moveTo(40, 40); q.lineTo(40, 500); q.moveTo(360, 40); q.lineTo(360, 500); q.stroke();
+    for (let i = 0; i < 12; i++) {
+      const yy = 60 + i * 38, left = i % 2 === 0;
+      q.beginPath(); q.moveTo(left ? 40 : 360, yy); q.lineTo(left ? 330 : 70, yy); q.stroke();
+    }
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(40, 1.6, 54), [
+      material("pcbBlack"), material("pcbBlack"),
+      new THREE.MeshStandardMaterial({ map: Object.assign(new THREE.CanvasTexture(pv), { colorSpace: THREE.SRGBColorSpace }), roughness: 0.4 }),
+      material("pcbBlack"), material("pcbBlack"), material("pcbBlack"),
+    ]);
+    plate.position.set(pc.x, pc.y + 0.8, pc.z);
+    g.add(plate);
+    const dropMat = new THREE.MeshPhysicalMaterial({ color: 0x8fc8ff, transparent: true, opacity: 0.75, roughness: 0.05, clearcoat: 1 });
+    const drops = [];
+    for (let i = 0; i < 18; i++) {
+      const d = new THREE.Mesh(new THREE.SphereGeometry(1.4 + ((i * 7) % 5) * 0.35, 12, 8), dropMat);
+      d.scale.y = 0.45;
+      d.position.set(pc.x - 15 + ((i * 37) % 30), pc.y + 1.9, pc.z - 22 + ((i * 53) % 44));
+      d.visible = false;
+      g.add(d);
+      drops.push(d);
+    }
+    const a = world(0, y + 8, zEnd - 2.5), b = new THREE.Vector3(pc.x, pc.y + 2, pc.z - 27);
+    for (const [dx, col] of [[-1.2, 0xd8322a], [1.2, 0x26282c]]) {
+      const s = a.clone().add(new THREE.Vector3(dx, 0, 0)), e = b.clone().add(new THREE.Vector3(dx * 4, 0, 0));
+      tube(g, [s, s.clone().setY(s.y + 6), s.clone().lerp(e, 0.5).setY(s.y + 4), e.clone().setY(e.y + 3), e], col);
+    }
+    apply = (v) => drops.forEach((d, i) => (d.visible = i < Math.round(v * drops.length)));
+  } else if (o.variant === "mq2") {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(9.8, 9.8, 2.4, 28), new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.7 }));
+    base.position.set(0, 2.8, zEnd - 11);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.2, 7.5, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xbfc4ca, metalness: 0.85, roughness: 0.55, side: THREE.DoubleSide }));
+    cap.position.set(0, 7.6, zEnd - 11);
+    const lid = new THREE.Mesh(new THREE.CircleGeometry(9.2, 28), new THREE.MeshStandardMaterial({ color: 0x9aa0a7, metalness: 0.7, roughness: 0.75 }));
+    lid.rotation.x = -Math.PI / 2;
+    lid.position.set(0, 11.35, zEnd - 11);
+    top.add(base, cap, lid);
+    const smokeMat = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, transparent: true, opacity: 0, depthWrite: false, roughness: 1 });
+    const puffs = [[-3, 17, -2, 5], [4, 22, 1, 6], [-1, 29, 0, 7.5], [5, 35, -3, 6]].map(([dx, dy, dz, r]) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), smokeMat);
+      m.position.set(dx, dy, zEnd - 11 + dz);
+      top.add(m);
+      return m;
+    });
+    apply = (v) => { smokeMat.opacity = v * 0.55; puffs.forEach((p) => (p.visible = v > 0.04)); };
+  } else if (o.variant === "flame" || o.variant === "obstacle") {
+    // LED 5 มม. นอนหันไปด้านหน้า: flame = ตัวรับสีดำ 1 ดวง, obstacle = ตัวส่งใส + ตัวรับดำ
+    const leds = o.variant === "flame" ? [[0, 0x16171a]] : [[-3.2, 0xbfe3ff], [3.2, 0x16171a]];
+    for (const [dx, color] of leds) {
+      const mat = color === 0x16171a
+        ? new THREE.MeshStandardMaterial({ color, roughness: 0.3 })
+        : new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity: 0.7, roughness: 0.05, clearcoat: 1 });
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 5.5, 18), mat);
+      body.rotation.x = Math.PI / 2;
+      body.position.set(dx, 3.4, zEnd + 2.5);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(2.5, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+      dome.rotation.x = Math.PI / 2;
+      dome.position.set(dx, 3.4, zEnd + 5.25);
+      top.add(body, dome);
+      for (const lx of [-1.27, 1.27]) top.add(box(0.45, 0.45, 3, "silver", dx + lx, 3.4, zEnd - 1));
+    }
+    if (o.variant === "obstacle") {
+      top.add(box(1, 5, 5, "plastic", 0, 3.4, zEnd + 1));
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(26, 32, 8), new THREE.MeshStandardMaterial({ color: 0xe0ac86, roughness: 0.75 }));
+      const hp = world(0, table + 16, zEnd + 22);
+      hand.position.copy(hp);
+      hand.visible = false;
+      g.add(hand);
+      apply = (v) => (hand.visible = v > 0.5);
+    } else {
+      // เทียนไขด้านหน้า เปลวไฟสว่างตามค่า
+      const cp = world(0, table, zEnd + 34);
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 18, 18), new THREE.MeshStandardMaterial({ color: 0xf3efe2, roughness: 0.8 }));
+      candle.position.set(cp.x, cp.y + 9, cp.z);
+      g.add(candle);
+      g.add(box(0.5, 2.4, 0.5, "plastic", cp.x, cp.y + 19, cp.z));
+      const flameMat = new THREE.MeshStandardMaterial({ color: 0xffa21f, emissive: 0xff7a00, emissiveIntensity: 1.6, transparent: true, opacity: 0.9 });
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(2.2, 9, 16), flameMat);
+      fl.position.set(cp.x, cp.y + 24.5, cp.z);
+      g.add(fl);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: getGlowTexture(), color: 0xff9a30, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+      glow.position.copy(fl.position);
+      glow.scale.setScalar(36);
+      g.add(glow);
+      const light = new THREE.PointLight(0xff9a30, 0, 120, 2);
+      light.position.copy(fl.position);
+      g.add(light);
+      apply = (v) => {
+        fl.visible = v > 0.03;
+        fl.scale.set(0.6 + v * 0.6, 0.5 + v, 0.6 + v * 0.6);
+        glow.material.opacity = v * 0.9;
+        light.intensity = v * 2500;
+      };
+    }
+  } else if (o.variant === "sound") {
+    const mic = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 4.9, 5.5, 24), material("silver"));
+    mic.position.set(0, 4.4, zEnd - 6);
+    const felt = new THREE.Mesh(new THREE.CircleGeometry(4.4, 24), new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 1 }));
+    felt.rotation.x = -Math.PI / 2;
+    felt.position.set(0, 7.2, zEnd - 6);
+    top.add(mic, felt);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x5aa8ff, transparent: true, opacity: 0.8 });
+    const rings = [7, 11, 15].map((r) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.45, 6, 40, Math.PI * 0.8), ringMat);
+      m.rotation.set(-Math.PI / 2, 0, Math.PI * 0.6);
+      m.position.set(0, 7.5, zEnd - 6);
+      m.visible = false;
+      top.add(m);
+      return m;
+    });
+    apply = (v) => rings.forEach((m) => (m.visible = v > 0.5));
+  } else if (o.variant === "vibration") {
+    const sw = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 11, 18), new THREE.MeshPhysicalMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.75, roughness: 0.1 }));
+    sw.rotation.z = Math.PI / 2;
+    sw.position.set(0, 4.2, zEnd - 5);
+    const spring = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 9, 10), material("silver"));
+    spring.rotation.z = Math.PI / 2;
+    spring.position.copy(sw.position);
+    top.add(sw, spring);
+    const markMat = new THREE.MeshBasicMaterial({ color: 0xffb020 });
+    const marks = [];
+    for (const side of [-1, 1]) for (const k2 of [0, 1]) {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(4 + k2 * 2.6, 0.35, 6, 16, Math.PI * 0.6), markMat);
+      m.rotation.set(-Math.PI / 2, 0, side > 0 ? -Math.PI * 0.3 : Math.PI * 0.7);
+      m.position.set(side * 6, 4.5, zEnd - 5);
+      m.visible = false;
+      top.add(m);
+      marks.push(m);
+    }
+    apply = (v) => {
+      marks.forEach((m) => (m.visible = v > 0.5));
+      top.position.x = cx + (v > 0.5 ? 0.6 : 0);
+    };
+  } else if (o.variant === "tilt") {
+    const sw = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 9.5, 18), new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.35 }));
+    sw.position.set(0, 6.3, zEnd - 5);
+    top.add(sw);
+    apply = (v) => { top.rotation.z = v > 0.5 ? 0.5 : 0; };
+  } else if (o.variant === "rtc") {
+    top.add(box(6.6, 3.2, 9.8, "chip", -4.5, 3.2, 11));
+    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) top.add(box(1.1, 0.6, 0.5, "silver", -4.5 + s * 3.7, 2.3, 7.4 + i * 2.54));
+    const xtal = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 6, 12), material("silver"));
+    xtal.rotation.x = Math.PI / 2;
+    xtal.position.set(5, 2.9, 11);
+    top.add(xtal);
+    const holder = new THREE.Mesh(new THREE.CylinderGeometry(10.6, 10.6, 2.2, 32), material("plastic"));
+    holder.position.set(0, 2.7, zEnd - 11.5);
+    const cell = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 3.2, 32), new THREE.MeshStandardMaterial({ color: 0xd9dde2, metalness: 0.95, roughness: 0.25 }));
+    cell.position.set(0, 4.6, zEnd - 11.5);
+    top.add(holder, cell);
+  }
+
+  const hit = hitBox(W + 4, 16, D + 4, cx, y + 5, pz + zc);
+  g.add(hit);
+  const info = { type: "component", id: o.id ?? o.variant, part: o.variant, priority: 5, title: spec.title, desc: spec.desc, onPress: null };
+  let level = 0;
+  const update = () => {
+    const active = level >= threshold;
+    if (doMat) doMat.emissiveIntensity = active ? 1.4 : 0;
+    apply(level);
+  };
+  update();
+  return {
+    kind: "module",
+    object: g,
+    info,
+    pickables: [{ mesh: hit, info }],
+    get pressed() { return level >= threshold; },
+    setPressed(v) { level = v ? 1 : 0; update(); },
+    setValue(v) { level = Math.max(0, Math.min(1, v)); update(); },
+  };
+}

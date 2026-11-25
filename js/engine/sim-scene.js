@@ -18,7 +18,7 @@ import {
   createBreadboard, createESP32DevKit, createLED, createResistor, createWire,
   createSoftShadow, createPushButton, createPotentiometer, createLDR, createTouchPad,
   createPiezo, createServo, createUltrasonic, createLCD, createRGBLed, createOLED,
-  createDHT22, createSoilSensor, createRelay, createPIR, createKeypad, createRC522, createRouter, ESP32_DIMS, createUnoR3, UNO_DIMS,
+  createDHT22, createSoilSensor, createRelay, createPIR, createKeypad, createRC522, createRouter, ESP32_DIMS, createUnoR3, UNO_DIMS, createSensorModule,
 } from "./parts.js";
 
 // ชนิดชิ้นส่วนที่วางบนเบรดบอร์ดได้ — เพิ่มชนิดใหม่ที่นี่ (ดู README)
@@ -69,6 +69,9 @@ export const PLACERS = {
     id: p.id, cloud: p.cloud,
     at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.backZ - (p.at?.back ?? 50)),
   }),
+  // โมดูลเซนเซอร์จากชุดคิต: pins = หัวเข็มเรียงแถว (เช่น j20–j23), variant = rain | mq2 | flame | sound | vibration | tilt | obstacle | rtc
+  // threshold = ระดับ (0–1) ที่ไฟ DO บนโมดูลติด
+  module: (p, bb) => createSensorModule({ id: p.id, variant: p.variant, threshold: p.threshold, pins: p.pins.map((h) => bb.hole(h)) }),
   // Servo: ตัวตั้งอยู่หน้าเบรดบอร์ด ตรงแถว at.row ห่างออกมา at.front มม. — pins = [GND, VCC, SIG]
   servo: (p, bb) => createServo({
     id: p.id, bin: p.bin, pins: p.pins.map((h) => bb.hole(h)),

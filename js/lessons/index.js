@@ -80,4 +80,12 @@ export const LESSONS_UNO = [
   { id: "17", file: "./uno/17-relay.js", title: "รีเลย์ คุมอุปกรณ์กำลังสูง", after: ["06"] },
   { id: "18", file: "./uno/18-pir.js", title: "PIR ตรวจจับการเคลื่อนไหว", after: ["12"] },
   { id: "19", file: "./uno/19-keypad.js", title: "Keypad ใส่รหัส", after: ["06"] },
+  // บท 20–26: เซนเซอร์จากชุดคิต (เขียนเฉพาะฉบับ UNO ใช้ตัวช่วยใน uno/kit.js)
+  { id: "20", file: "./uno/20-rain.js", title: "เซนเซอร์น้ำฝน", after: ["06", "08"] },
+  { id: "21", file: "./uno/21-mq2.js", title: "MQ-2 ตรวจแก๊สและควัน", after: ["08"] },
+  { id: "22", file: "./uno/22-flame.js", title: "เซนเซอร์ตรวจจับเปลวไฟ", after: ["20"] },
+  { id: "23", file: "./uno/23-sound.js", title: "เซนเซอร์เสียง ตบมือเปิดไฟ", after: ["06", "12"] },
+  { id: "24", file: "./uno/24-vibration-tilt.js", title: "เซนเซอร์สั่นสะเทือนและเซนเซอร์เอียง", after: ["06", "12"] },
+  { id: "25", file: "./uno/25-ir-obstacle.js", title: "อินฟราเรดหลบสิ่งกีดขวาง นับวัตถุ", after: ["06"] },
+  { id: "26", file: "./uno/26-ds1302.js", title: "นาฬิกาเวลาจริง DS1302", after: ["04"] },
 ];

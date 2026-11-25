@@ -154,6 +154,8 @@ export async function mountSimPanel(panel, lesson) {
   // รูปแบบใน sim.inputs:
   //   { type: "button", part: "btn1", gpio: 4, label: "ปุ่ม D4" }          ← กด = LOW (activeLow)
   //   { type: "touch",  part: "pad1", gpio: 4, label: "แตะแผ่นโลหะ" }      ← touchRead() ลดลงเมื่อแตะ
+  //   { type: "button", ..., activeLow: false, idle: 0 }                 ← โมดูลที่ขับขาเอง: กด = HIGH, ปล่อย = idle
+  //   slider + also: [{ gpio: 2, toInput: (v) => ({ digital: v > 40 ? 0 : 1 }) }]  ← ขา DO ที่เปลี่ยนตามค่า AO
   //   { type: "toggle", gpio: 4, label: "ถอดสาย", toInput: (on) => ({ dhtFail: on }) }  ← สวิตช์เปิด/ปิด
   //   { type: "slider", part: "pot1", gpio: 4, label: "หมุน VR", min: 0, max: 100, value: 50, unit: "%",
   //     toAnalog: (v) => ค่า ADC 0–4095, toPart: (v) => 0–1 (หมุนชิ้นส่วน), ambient: (v) => 0–1 (แสงในฉาก) }
@@ -175,6 +177,8 @@ export async function mountSimPanel(panel, lesson) {
         out.textContent = inp.format ? inp.format(v) : `${v}${inp.unit ? " " + inp.unit : ""}`;
         if (inp.toAnalog) sim.setInput(inp.gpio, { analog: inp.toAnalog(v) });
         if (inp.toInput) sim.setInput(inp.gpio, inp.toInput(v));
+        // also: ขาอื่นที่เปลี่ยนตามค่าเดียวกัน เช่น ขา DO ของโมดูลที่มีทั้ง AO และ DO
+        for (const x of inp.also ?? []) sim.setInput(x.gpio, x.toInput(v));
         if (inp.toNet) sim.setNet(inp.toNet(v));
         if (inp.toPart) part?.setValue?.(inp.toPart(v));
         if (inp.ambient) view?.setAmbient(inp.ambient(v));
@@ -253,11 +257,13 @@ export async function mountSimPanel(panel, lesson) {
       part?.setPressed?.(down);
       if (inp.type === "touch") sim.setInput(inp.gpio, { touch: down });
       // ปุ่มต่อลง GND (activeLow) → กด = LOW, ปล่อย = ลอย (ใช้ค่าจาก pull-up)
-      else sim.setInput(inp.gpio, { digital: down ? (inp.activeLow === false ? 1 : 0) : null });
+      // idle: ค่าตอนปล่อยของโมดูลที่ขับขาเอง (เช่น เซนเซอร์อินฟราเรดปกติเป็น HIGH)
+      else sim.setInput(inp.gpio, { digital: down ? (inp.activeLow === false ? 1 : 0) : (inp.idle ?? null) });
       view?.requestRender();
     };
     if (part?.info) part.info.onPress = set;
     if (inp.type === "touch") sim.setInput(inp.gpio, { touch: false }); // ให้แถบสถานะแสดงค่า touch ตั้งแต่แรก
+    if (inp.idle !== undefined) sim.setInput(inp.gpio, { digital: inp.idle });
     btn.addEventListener("pointerdown", (e) => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch { /* ไม่สำคัญ */ } set(true); });
     for (const ev of ["pointerup", "pointercancel"]) btn.addEventListener(ev, () => set(false));
     btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); set(true); } });
