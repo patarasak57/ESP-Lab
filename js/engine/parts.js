@@ -1465,26 +1465,31 @@ function cableTo(g, start, pins, colors) {
 }
 
 // =============================================================
-// DHT22 — pins = [VCC, DATA, NC, GND] เรียงในแนวแถว ตะแกรงหันไปทาง +z
+// DHT22 / DHT11 — pins = [VCC, DATA, NC, GND] เรียงในแนวแถว ตะแกรงหันไปทาง +z
+// o.model = "DHT11": ตัวสีฟ้าเล็กกว่า (ชุดคิตของห้องแล็บ)
 // =============================================================
 export function createDHT22(o = {}) {
   const pins = o.pins;
+  const dht11 = o.model === "DHT11";
   const g = new THREE.Group();
-  g.name = "DHT22";
+  g.name = dht11 ? "DHT11" : "DHT22";
   const cx = (pins[0].x + pins[3].x) / 2, cz = pins[0].z;
   for (const p of pins) g.add(box(0.6, 6, 0.4, "silver", p.x, 1, p.z));
-  const y0 = 3.5, W = 15.1, H = 25, T = 7.7;
+  const y0 = 3.5, W = dht11 ? 12 : 15.1, H = dht11 ? 15.5 : 25, T = dht11 ? 5.5 : 7.7;
+  const face = dht11 ? "#3b8fd6" : "#f4f4ef";
   const cv = document.createElement("canvas");
   cv.width = 151; cv.height = 250;
   const k = cv.getContext("2d");
-  k.fillStyle = "#f4f4ef"; k.fillRect(0, 0, 151, 250);
-  k.fillStyle = "#3a3a3a";
-  for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) k.fillRect(18 + c * 20, 16 + r * 19, 12, 11);
-  k.font = "bold 18px monospace"; k.textAlign = "center"; k.fillText("DHT22", 75, 215);
+  k.fillStyle = face; k.fillRect(0, 0, 151, 250);
+  k.fillStyle = dht11 ? "#1d4f7a" : "#3a3a3a";
+  const rows = dht11 ? 7 : 9;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) k.fillRect(18 + c * 20, 16 + r * (dht11 ? 22 : 19), 12, dht11 ? 13 : 11);
+  k.fillStyle = dht11 ? "#ffffff" : "#3a3a3a";
+  k.font = "bold 20px monospace"; k.textAlign = "center"; k.fillText(dht11 ? "DHT11" : "DHT22", 75, 222);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const white = new THREE.MeshStandardMaterial({ color: 0xf0f0ea, roughness: 0.7 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [white, white, white, white, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), white]);
+  const side = new THREE.MeshStandardMaterial({ color: dht11 ? 0x3b8fd6 : 0xf0f0ea, roughness: 0.7 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [side, side, side, side, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), side]);
   body.position.set(cx, y0 + H / 2, cz + 1);
   g.add(body);
   const hit = hitBox(W + 2, H + 4, T + 4, cx, y0 + H / 2, cz + 1);
@@ -1493,8 +1498,10 @@ export function createDHT22(o = {}) {
     kind: "dht",
     object: g,
     pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "dht", part: "dht", priority: 5,
-      title: "เซนเซอร์ DHT22 (AM2302)",
-      desc: "วัดอุณหภูมิ −40 ถึง 80 °C (±0.5 °C) และความชื้นสัมพัทธ์ 0–100% (±2–5%) ส่งข้อมูลดิจิทัลผ่านสายเส้นเดียว อ่านได้ไม่เร็วกว่าทุก 2 วินาที ขาจากซ้าย: VCC, DATA, ไม่ใช้, GND" } }],
+      title: dht11 ? "เซนเซอร์ DHT11" : "เซนเซอร์ DHT22 (AM2302)",
+      desc: dht11
+        ? "วัดอุณหภูมิ 0–50 °C (±2 °C) และความชื้นสัมพัทธ์ 20–80% (±5%) ความละเอียด 1 หน่วย ส่งข้อมูลดิจิทัลผ่านสายเส้นเดียว ขาจากซ้าย: VCC, DATA, ไม่ใช้, GND (แบบโมดูล 3 ขาให้ดูชื่อขาบนแผ่น)"
+        : "วัดอุณหภูมิ −40 ถึง 80 °C (±0.5 °C) และความชื้นสัมพัทธ์ 0–100% (±2–5%) ส่งข้อมูลดิจิทัลผ่านสายเส้นเดียว อ่านได้ไม่เร็วกว่าทุก 2 วินาที ขาจากซ้าย: VCC, DATA, ไม่ใช้, GND" } }],
   };
 }
 
@@ -1525,11 +1532,30 @@ export function createSoilSensor(o = {}) {
     leaf.position.set(at.x - 9 + dx, at.y + potH + dy, at.z - 3 + dz);
     g.add(leaf);
   }
-  // แผ่นเซนเซอร์ปักดิน
-  const probe = box(14, 32, 1.6, new THREE.MeshStandardMaterial({ color: 0x16181b, roughness: 0.5 }), at.x + 6, at.y + potH + 8, at.z + 2);
-  g.add(probe);
-  g.add(box(10, 6, 2.6, "chip", at.x + 6, at.y + potH + 19, at.z + 3));
-  const start = new THREE.Vector3(at.x + 4, at.y + potH + 24, at.z + 2);
+  // แผ่นเซนเซอร์ปักดิน: capacitive = แผ่นดำเคลือบ, resistive = ขาโลหะ 2 แฉก (YL-69) + บอร์ด LM393 วางข้างกระถาง
+  const resistive = o.probe === "resistive";
+  let start;
+  if (resistive) {
+    const pcb = new THREE.MeshStandardMaterial({ color: 0x1f4fa8, roughness: 0.6 });
+    g.add(box(20, 10, 1.6, pcb, at.x + 6, at.y + potH + 16, at.z + 2));
+    for (const dx of [-5, 5]) g.add(box(3.2, 34, 0.8, new THREE.MeshStandardMaterial({ color: 0xd9c27a, metalness: 0.8, roughness: 0.35 }), at.x + 6 + dx, at.y + potH + 0, at.z + 2));
+    g.add(box(4, 3, 3, "plastic", at.x + 6, at.y + potH + 22, at.z + 2));
+    // บอร์ด LM393 ข้างกระถาง (สายจากหัววัด 2 เส้น)
+    const bx = at.x + 30, bz = at.z + 14;
+    g.add(box(14, 1.6, 30, pcb, bx, at.y + 1, bz));
+    g.add(box(5, 1.6, 5, "chip", bx, at.y + 2.6, bz + 2));
+    g.add(box(6, 4, 6, new THREE.MeshStandardMaterial({ color: 0x2a5fd0, roughness: 0.4 }), bx, at.y + 3.8, bz - 7));
+    for (const [dz, col] of [[-12, 0xd8322a], [-9, 0xf2c21b]]) {
+      const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(at.x + 6, at.y + potH + 22, at.z + 2), new THREE.Vector3(at.x + 20, at.y + potH + 14, at.z + 8), new THREE.Vector3(bx, at.y + 6, bz + dz)]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.5, 6, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 })));
+    }
+    start = new THREE.Vector3(bx, at.y + 3, bz + 14);
+  } else {
+    const probe = box(14, 32, 1.6, new THREE.MeshStandardMaterial({ color: 0x16181b, roughness: 0.5 }), at.x + 6, at.y + potH + 8, at.z + 2);
+    g.add(probe);
+    g.add(box(10, 6, 2.6, "chip", at.x + 6, at.y + potH + 19, at.z + 3));
+    start = new THREE.Vector3(at.x + 4, at.y + potH + 24, at.z + 2);
+  }
   cableTo(g, start, o.pins, [0x26282c, 0xd8322a, 0xf2c21b]);
   const hit = hitBox(42, potH + 30, 42, at.x, at.y + (potH + 30) / 2, at.z);
   g.add(hit);
@@ -1539,8 +1565,13 @@ export function createSoilSensor(o = {}) {
     kind: "soil",
     object: g,
     pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "soil", part: "soil", priority: 3,
-      title: "เซนเซอร์ความชื้นดินแบบ capacitive",
-      desc: "วัดความจุไฟฟ้าของดินซึ่งเปลี่ยนตามปริมาณน้ำ ไม่มีโลหะสัมผัสดินจึงไม่ผุกร่อน ให้แรงดันแอนะล็อก: ดินแห้ง = แรงดันสูง, ดินเปียก = แรงดันต่ำ สาย: ดำ GND, แดง VCC 3.3 V, เหลือง AOUT" } }],
+      ...(resistive ? {
+        title: "เซนเซอร์ความชื้นดินแบบ resistive (YL-69 + LM393)",
+        desc: "ขาโลหะ 2 แฉกวัดความต้านทานของดิน ดินเปียกนำไฟฟ้าดี ทำให้แรงดันที่ขา AO ต่ำลง: ดินแห้ง = ค่าสูง, ดินเปียก = ค่าต่ำ บอร์ด LM393 มีขา VCC, GND, DO, AO สาย: ดำ GND, แดง VCC 5 V, เหลือง AO (ไม่ใช้ DO) ขาโลหะผุกร่อนถ้าจ่ายไฟค้างไว้นาน",
+      } : {
+        title: "เซนเซอร์ความชื้นดินแบบ capacitive",
+        desc: "วัดความจุไฟฟ้าของดินซึ่งเปลี่ยนตามปริมาณน้ำ ไม่มีโลหะสัมผัสดินจึงไม่ผุกร่อน ให้แรงดันแอนะล็อก: ดินแห้ง = แรงดันสูง, ดินเปียก = แรงดันต่ำ สาย: ดำ GND, แดง VCC 3.3 V, เหลือง AOUT",
+      }) } }],
     setValue(v) {
       soilMat.color.copy(dry).lerp(wet, v);
       leafMat.color.copy(leafDry).lerp(leafWet, v);
@@ -2076,7 +2107,7 @@ export function createUnoR3(o = {}) {
 
 // =============================================================
 // โมดูลเซนเซอร์จากชุดคิต (แผ่น PCB เล็กมีหัวเข็มเรียงแถวเดียว) — ใช้ร่วมกันหลายชนิด
-// variant: rain | mq2 | flame | sound | vibration | tilt | obstacle | rtc
+// variant: rain | mq2 | flame | sound | vibration | tilt | obstacle | rtc | water
 // pins = รูบนเบรดบอร์ดเรียงในแนวแถว (เช่น j20–j23) แผ่น PCB ยื่นไปทาง +z (ด้านหน้า) ตัวเซนเซอร์อยู่ปลายแผ่น
 // setValue(0–1) = ปริมาณที่วัด (น้ำ แก๊ส เปลวไฟ) • setPressed(true) = เกิดเหตุการณ์ (สั่น เอียง มีวัตถุ เสียงดัง)
 // ไฟ DO บนโมดูลติดเมื่อค่าเกินระดับที่ตั้งด้วยตัวปรับ (threshold 0–1)
@@ -2116,6 +2147,11 @@ const MODULE_SPECS = {
     name: "IR", pinNames: ["VCC", "GND", "OUT"], d: 30,
     title: "โมดูลอินฟราเรดหลบสิ่งกีดขวาง",
     desc: "LED ใส ส่งอินฟราเรดออกไป ถ้ามีวัตถุอยู่ข้างหน้า แสงจะสะท้อนกลับเข้าตัวรับสีดำ ขา OUT เป็น LOW เมื่อพบวัตถุ ระยะประมาณ 2–30 cm ปรับด้วยตัวปรับสีฟ้า วัตถุสีดำสะท้อนแสงน้อยจึงจับได้ใกล้กว่า ขา: VCC, GND, OUT",
+  },
+  water: {
+    name: "WATER", pinNames: ["S", "+", "-"], d: 64, w: 21, lm393: false, pcb: 0xb3262b,
+    title: "เซนเซอร์วัดระดับน้ำ (Water Level Sensor)",
+    desc: "แผ่น PCB มีลายทองแดงยาว 10 เส้นสลับกัน ครึ่งหนึ่งต่อไฟเลี้ยง อีกครึ่งต่อทรานซิสเตอร์ขยายสัญญาณ ยิ่งน้ำท่วมลายสูง ยิ่งนำไฟฟ้าได้มาก ขา S จึงให้แรงดันแอนะล็อกสูงขึ้นตามระดับน้ำ (ไม่มีขา DO) วัดได้แค่ความยาวลายราว 4 cm ขา: S (สัญญาณ), + (VCC), − (GND)",
   },
   rtc: {
     name: "DS1302", pinNames: ["VCC", "GND", "CLK", "DAT", "RST"], d: 38, w: 24, lm393: false,
@@ -2333,6 +2369,26 @@ export function createSensorModule(o = {}) {
     sw.position.set(0, 6.3, zEnd - 5);
     top.add(sw);
     apply = (v) => { top.rotation.z = v > 0.5 ? 0.5 : 0; };
+  } else if (o.variant === "water") {
+    // ลายทองแดง 10 เส้นตามแนวยาว + ไฟ PWR + แถบน้ำที่ท่วมจากปลายแผ่นเข้ามาตามระดับ
+    const z0 = 16, z1 = zEnd - 2;
+    for (let i = 0; i < 10; i++) {
+      const x = -W / 2 + 2.4 + i * ((W - 4.8) / 9);
+      const len = i % 2 ? z1 - z0 : z1 - z0 - 3;
+      top.add(box(0.9, 0.2, len, "silver", x, 1.72, z0 + (i % 2 ? 0 : 3) + len / 2));
+    }
+    top.add(box(W - 4, 0.2, 0.9, "silver", 0, 1.72, z0));
+    top.add(box(3, 1.2, 3, "chip", -3, 2.2, 8));
+    top.add(box(1.6, 0.8, 1.2, new THREE.MeshStandardMaterial({ color: 0x661111, emissive: 0xff3030, emissiveIntensity: 1.2 }), 4, 2, 8));
+    const water = new THREE.Mesh(new THREE.BoxGeometry(W + 6, 4.4, 1), new THREE.MeshPhysicalMaterial({ color: 0x3d8fe0, transparent: true, opacity: 0.45, roughness: 0.05, clearcoat: 1 }));
+    water.position.set(0, 1.2, z1);
+    top.add(water);
+    apply = (v) => {
+      const len = Math.max(0.01, v * (z1 - z0 + 2));
+      water.visible = v > 0.005;
+      water.scale.z = len;
+      water.position.z = z1 + 1 - len / 2;
+    };
   } else if (o.variant === "rtc") {
     top.add(box(6.6, 3.2, 9.8, "chip", -4.5, 3.2, 11));
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) top.add(box(1.1, 0.6, 0.5, "silver", -4.5 + s * 3.7, 2.3, 7.4 + i * 2.54));

@@ -16,7 +16,7 @@ export function lineFinder(src) {
   };
 }
 
-const COLORS = { VCC: "red", GND: "black", DO: "yellow", OUT: "yellow", AO: "green", CLK: "blue", DAT: "yellow", RST: "purple" };
+const COLORS = { VCC: "red", GND: "black", DO: "yellow", OUT: "yellow", AO: "green", CLK: "blue", DAT: "yellow", RST: "purple", S: "green", "+": "red", "-": "black" };
 
 /**
  * สร้างวงจร: modules = [{ id, variant, name, row (ขาแรก), pinNames: ["VCC", "GND", "DO", "AO"],

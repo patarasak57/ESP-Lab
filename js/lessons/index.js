@@ -59,6 +59,9 @@ export const LESSONS = [
 // ฉบับ Arduino UNO R3 (เลือกบอร์ดได้ที่แถบเมนู หรือเปิดด้วย ?board=uno)
 // บทส่วนใหญ่สร้างจากบท ESP32 ด้วย js/lessons/uno/adapt.js เขียนเฉพาะจุดที่ต่าง (ขา, 5 V, ADC 10 บิต, ไลบรารี)
 // ไม่มีบท Wi-Fi/IoT เพราะ UNO ไม่มี Wi-Fi
+// outsideKit = อุปกรณ์หลักของบทที่ไม่มีในชุดคิตของห้องแล็บ (แสดงป้าย "อุปกรณ์นอกชุดคิต" บนการ์ดและหัวบท)
+//   ชุดคิต: HC-SR04, ความชื้นดิน, น้ำฝน, ระดับน้ำ, เสียง, DHT11, LDR, SW-420, เอียง, เปลวไฟ, IR, PIR,
+//   LCD 1602 I²C, Servo SG90, รีเลย์ 1 และ 2 ช่อง (+ LED ตัวต้านทาน ปุ่ม VR เบรดบอร์ด สายจัมเปอร์)
 // =============================================================
 export const LESSONS_UNO = [
   { id: "01", file: "./uno/01-uno-board.js", title: "รู้จักบอร์ด Arduino UNO และ IDE" },
@@ -69,23 +72,24 @@ export const LESSONS_UNO = [
   { id: "06", file: "./uno/06-switch.js", title: "สวิตช์", after: ["04"] },
   { id: "07", file: "./uno/07-vr-adc-pwm.js", title: "VR, ADC และ PWM", after: ["04"] },
   { id: "08", file: "./uno/08-ldr.js", title: "LDR วัดแสง", after: ["07"] },
-  { id: "09", file: "./uno/09-piezo.js", title: "Piezo สร้างเสียง", after: ["05"] },
+  { id: "09", file: "./uno/09-piezo.js", title: "Piezo สร้างเสียง", after: ["05"], outsideKit: "Passive buzzer" },
   { id: "10", file: "./uno/10-servo.js", title: "Servo มอเตอร์", after: ["07"] },
   { id: "11", file: "./uno/11-smart-bin.js", title: "ถังขยะอัตโนมัติ", after: ["06", "09", "10"] },
   { id: "12", file: "./uno/12-millis.js", title: "ทำหลายงานพร้อมกันด้วย millis()", after: ["04"] },
   { id: "13", file: "./uno/13-state-machine.js", title: "สถานะของระบบ (State machine)", after: ["06", "12"] },
   { id: "14", file: "./uno/14-lcd-i2c.js", title: "จอ LCD 16×2 แบบ I²C", after: ["04"] },
-  { id: "15", file: "./uno/15-dht22.js", title: "DHT22 วัดอุณหภูมิและความชื้น", after: ["12", "14"] },
+  { id: "15", file: "./uno/15-dht11.js", title: "DHT11 วัดอุณหภูมิและความชื้น", after: ["12", "14"] },
   { id: "16", file: "./uno/16-soil.js", title: "เซนเซอร์ความชื้นในดิน", after: ["07"] },
   { id: "17", file: "./uno/17-relay.js", title: "รีเลย์ คุมอุปกรณ์กำลังสูง", after: ["06"] },
   { id: "18", file: "./uno/18-pir.js", title: "PIR ตรวจจับการเคลื่อนไหว", after: ["12"] },
-  { id: "19", file: "./uno/19-keypad.js", title: "Keypad ใส่รหัส", after: ["06"] },
-  // บท 20–26: เซนเซอร์จากชุดคิต (เขียนเฉพาะฉบับ UNO ใช้ตัวช่วยใน uno/kit.js)
+  { id: "19", file: "./uno/19-keypad.js", title: "Keypad ใส่รหัส", after: ["06"], outsideKit: "Keypad 4×4" },
+  // บท 20–27: เซนเซอร์จากชุดคิต (เขียนเฉพาะฉบับ UNO ใช้ตัวช่วยใน uno/kit.js)
   { id: "20", file: "./uno/20-rain.js", title: "เซนเซอร์น้ำฝน", after: ["06", "08"] },
-  { id: "21", file: "./uno/21-mq2.js", title: "MQ-2 ตรวจแก๊สและควัน", after: ["08"] },
+  { id: "21", file: "./uno/21-mq2.js", title: "MQ-2 ตรวจแก๊สและควัน", after: ["08"], outsideKit: "MQ-2" },
   { id: "22", file: "./uno/22-flame.js", title: "เซนเซอร์ตรวจจับเปลวไฟ", after: ["20"] },
   { id: "23", file: "./uno/23-sound.js", title: "เซนเซอร์เสียง ตบมือเปิดไฟ", after: ["06", "12"] },
   { id: "24", file: "./uno/24-vibration-tilt.js", title: "เซนเซอร์สั่นสะเทือนและเซนเซอร์เอียง", after: ["06", "12"] },
   { id: "25", file: "./uno/25-ir-obstacle.js", title: "อินฟราเรดหลบสิ่งกีดขวาง นับวัตถุ", after: ["06"] },
-  { id: "26", file: "./uno/26-ds1302.js", title: "นาฬิกาเวลาจริง DS1302", after: ["04"] },
+  { id: "26", file: "./uno/26-ds1302.js", title: "นาฬิกาเวลาจริง DS1302", after: ["04"], outsideKit: "DS1302" },
+  { id: "27", file: "./uno/27-water-level.js", title: "เซนเซอร์วัดระดับน้ำ", after: ["16"] },
 ];

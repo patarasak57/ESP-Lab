@@ -353,6 +353,7 @@ code, kbd, pre { font-family: var(--font-mono); }
 .chip-ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
 .chip-progress { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
 .chip-soon { color: var(--text-3); background: var(--surface-2); border-style: dashed; }
+.chip-extra { color: var(--text-2); background: var(--surface-2); border-style: dashed; }
 
 /* =========================================================
    5) Cards / panels

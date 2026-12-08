@@ -255,6 +255,7 @@ async function renderLesson(lesson) {
           <span class="chip">บทที่ ${nb.index + 1} / ${nb.total}</span>
           ${lesson.duration ? `<span class="chip">⏱ ${lesson.duration} นาที</span>` : ""}
           ${lesson.status === "draft" ? `<span class="chip chip-soon">กำลังจัดทำ</span>` : ""}
+          ${lesson.outsideKit ? `<span class="chip chip-extra" title="ไม่มีในชุดคิตของห้องแล็บ">🧰 ต้องหา ${escapeHtml(lesson.outsideKit)} เพิ่ม (นอกชุดคิต)</span>` : ""}
           <span id="status-chip"></span>
           <button class="btn btn-sm sidebar-toggle" type="button" data-sidebar-toggle aria-controls="lesson-sidebar" aria-expanded="false">☰ รายการบท</button>
           <a class="btn btn-sm lesson-pdf" href="print.html?id=${encodeURIComponent(lesson.id)}" target="_blank" rel="noopener">📄 เอกสาร PDF</a>

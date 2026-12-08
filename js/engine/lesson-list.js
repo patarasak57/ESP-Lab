@@ -44,6 +44,7 @@ export function renderLessonList(host, lessons) {
             <span class="l-meta">
               ${l.duration ? `<span class="l-time">⏱ ${l.duration} นาที</span>` : ""}
               ${l.status === "draft" ? `<span class="chip chip-soon">กำลังจัดทำ</span>` : ""}
+              ${l.outsideKit ? `<span class="chip chip-extra" title="ต้องหา ${escapeHtml(l.outsideKit)} เพิ่ม ไม่มีในชุดคิตของห้องแล็บ">🧰 นอกชุดคิต</span>` : ""}
               ${blocker ? `<span class="chip chip-lock">🔒 ผ่านบทที่ ${Number(blocker.id)} ก่อน</span>` : statusChip(l.id)}
             </span>
             ${blocker ? "" : recommendHint(l, lessons)}

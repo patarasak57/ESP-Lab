@@ -76,6 +76,7 @@ function validate(lesson, entry) {
     ...lesson,
     id: entry.id,
     title: lesson.title ?? `บทที่ ${entry.id}`,
+    outsideKit: entry.outsideKit ?? lesson.outsideKit ?? null,
     category: lesson.category ?? "start",
   };
 }

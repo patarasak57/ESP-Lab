@@ -40,11 +40,11 @@ export const PLACERS = {
   lcd: (p, bb) => createLCD({ id: p.id, pins: p.pins.map((h) => bb.hole(h)) }),
   // OLED 128×64 I²C: pins = [GND, VCC, SCL, SDA] เรียงต่อกันในแนวแถว
   oled: (p, bb) => createOLED({ id: p.id, pins: p.pins.map((h) => bb.hole(h)) }),
-  // DHT22: pins = [VCC, DATA, NC, GND] เรียงต่อกันในแนวแถว
-  dht: (p, bb) => createDHT22({ id: p.id, pins: p.pins.map((h) => bb.hole(h)) }),
-  // เซนเซอร์ดินในกระถาง: วางหน้าเบรดบอร์ด — pins = [GND, VCC, AOUT]
+  // DHT22 / DHT11 (model): pins = [VCC, DATA, NC, GND] เรียงต่อกันในแนวแถว
+  dht: (p, bb) => createDHT22({ id: p.id, model: p.model, pins: p.pins.map((h) => bb.hole(h)) }),
+  // เซนเซอร์ดินในกระถาง: วางหน้าเบรดบอร์ด — pins = [GND, VCC, AOUT], probe: "resistive" = ขาโลหะ + บอร์ด LM393
   soil: (p, bb) => createSoilSensor({
-    id: p.id, pins: p.pins.map((h) => bb.hole(h)),
+    id: p.id, probe: p.probe, pins: p.pins.map((h) => bb.hole(h)),
     at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.frontZ + (p.at?.front ?? 60)),
   }),
   // รีเลย์ + หลอดไฟ: วางหน้าเบรดบอร์ด — pins = [IN, VCC, GND], gpio, activeLow (ค่าเริ่มต้น true)
