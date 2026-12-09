@@ -74,7 +74,7 @@ export const PLACERS = {
   module: (p, bb) => createSensorModule({ id: p.id, variant: p.variant, threshold: p.threshold, pins: p.pins.map((h) => bb.hole(h)) }),
   // Servo: ตัวตั้งอยู่หน้าเบรดบอร์ด ตรงแถว at.row ห่างออกมา at.front มม. — pins = [GND, VCC, SIG]
   servo: (p, bb) => createServo({
-    id: p.id, bin: p.bin, pins: p.pins.map((h) => bb.hole(h)),
+    id: p.id, bin: p.bin, gate: p.gate, pins: p.pins.map((h) => bb.hole(h)),
     at: new THREE.Vector3(bb.xOfRow(p.at?.row ?? bb.rows / 2), -8.5, bb.frontZ + (p.at?.front ?? 40)),
   }),
 };

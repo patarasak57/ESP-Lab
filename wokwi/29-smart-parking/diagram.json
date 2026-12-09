@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonar1",
+      "top": -160,
+      "left": 40,
+      "attrs": {
+        "distance": "40"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "gate",
+      "top": -150,
+      "left": 230,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "exitIR",
+      "top": 60,
+      "left": 360,
+      "attrs": {
+        "color": "black",
+        "label": "IR ทางออก (กด = มีรถ)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rG",
+      "top": 250,
+      "left": 90,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rR",
+      "top": 250,
+      "left": 140,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledFree",
+      "top": 300,
+      "left": 80,
+      "attrs": {
+        "color": "green",
+        "label": "ว่าง"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledFull",
+      "top": 300,
+      "left": 130,
+      "attrs": {
+        "color": "red",
+        "label": "เต็ม"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "sonar1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "sonar1:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "sonar1:TRIG",
+      "uno:7",
+      "blue",
+      []
+    ],
+    [
+      "sonar1:ECHO",
+      "uno:8",
+      "green",
+      []
+    ],
+    [
+      "gate:PWM",
+      "uno:9",
+      "orange",
+      []
+    ],
+    [
+      "gate:V+",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "gate:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:2",
+      "exitIR:1.l",
+      "yellow",
+      []
+    ],
+    [
+      "exitIR:2.l",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "uno:5",
+      "rG:1",
+      "green",
+      []
+    ],
+    [
+      "rG:2",
+      "ledFree:A",
+      "green",
+      []
+    ],
+    [
+      "ledFree:C",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "uno:6",
+      "rR:1",
+      "red",
+      []
+    ],
+    [
+      "rR:2",
+      "ledFull:A",
+      "red",
+      []
+    ],
+    [
+      "ledFull:C",
+      "uno:GND.3",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
