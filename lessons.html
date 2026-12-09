@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>บทเรียน · TRU Maker Lab</title>
+  <meta name="description" content="บทเรียนไมโครคอนโทรลเลอร์ ESP32 และ Arduino UNO ภาษาไทย แบบลงมือทำ พร้อมโมเดล 3 มิติและการจำลองวงจร">
+  <meta name="theme-color" content="#0b7a80">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./">
+        <img class="brand-logo" src="assets/favicon.svg" alt="" width="30" height="30">
+        <span class="brand-name" data-site-name>TRU Maker Lab</span>
+      </a>
+      <span class="header-spacer"></span>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="สลับธีม"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <nav class="board-tabs" id="board-tabs" aria-label="เลือกบอร์ด"></nav>
+      <h1 id="lessons-title">บทเรียน</h1>
+      <p class="lesson-subtitle" id="lessons-sub"></p>
+      <div class="page-hero-row">
+        <div class="mini-progress"><b id="lessons-percent">0%</b><span id="lessons-progress-text">ผ่าน 0 บท</span>
+          <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="lessons-fill"></div></div></div>
+        <a class="btn btn-primary" id="continue-btn" href="lesson.html?id=01">เริ่มบทที่ 1 →</a>
+        <a class="btn" href="handbook.html">📚 คู่มือรวมเล่ม PDF</a>
+      </div>
+    </section>
+    <div id="lesson-list"><div class="skeleton" style="height:160px"></div></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      © <span data-year></span> <span data-site-name>TRU Maker Lab</span> · สื่อการสอนแบบเปิด ใช้งานออฟไลน์ได้
+    </div>
+  </footer>
+
+  <script type="module" src="js/pages/lessons.js"></script>
+</body>
+</html>

@@ -20,7 +20,8 @@ const LINE_COST_MS = 0; // เวลาบอร์ดที่ใช้ต่�
 
 import { createPacketNet } from "./net-sim.js";
 
-export function createSimulator() {
+export function createSimulator(opts = {}) {
+  const ADC_BITS = opts.adcBits ?? 12;   // ESP32 = 12 บิต, Arduino UNO = 10 บิต
   const listeners = {};
   const emit = (ev, ...a) => (listeners[ev] ?? []).forEach((fn) => { try { fn(...a); } catch (e) { console.error(e); } });
 
@@ -31,7 +32,7 @@ export function createSimulator() {
   let ledc;        // pin → { freq, res }
   let servo;       // pin → angle
   let lcd;         // { lines: ["",""], cursor:[c,r], backlight }
-  let adcBits = 12;
+  let adcBits = ADC_BITS;
   let oled = { ops: [], cx: 0, cy: 0, size: 1 };
   const newNet = () => ({ begun: false, status: "WL_IDLE", connectAt: null, routerOn: true, passOk: true, ip: "192.168.1.50", ssid: "TRU-Lab", ntp: false, server: false, queue: [], current: null, mqtt: false, subs: new Set(), inbox: [] });
   let net = newNet();
@@ -358,7 +359,7 @@ export function createSimulator() {
     lcd = { lines: ["", ""], cursor: [0, 0] };
     millisV = 0;
     serialOn = false;
-    adcBits = 12;
+    adcBits = ADC_BITS;
     oled = { ops: [], cx: 0, cy: 0, size: 1 };
     keyQueue.length = 0;
     cardQueue.length = 0;

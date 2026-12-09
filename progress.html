@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ความก้าวหน้า · TRU Maker Lab</title>
+  <meta name="description" content="บทเรียนไมโครคอนโทรลเลอร์ ESP32 และ Arduino UNO ภาษาไทย แบบลงมือทำ พร้อมโมเดล 3 มิติและการจำลองวงจร">
+  <meta name="theme-color" content="#0b7a80">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./">
+        <img class="brand-logo" src="assets/favicon.svg" alt="" width="30" height="30">
+        <span class="brand-name" data-site-name>TRU Maker Lab</span>
+      </a>
+      <span class="header-spacer"></span>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="สลับธีม"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <nav class="board-tabs" id="board-tabs" aria-label="เลือกบอร์ด"></nav>
+      <h1 id="progress-title">ความก้าวหน้าของฉัน</h1>
+      <p class="lesson-subtitle">บันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น — กรอกชื่อและรหัส แล้วส่งออกเป็นไฟล์ Excel เพื่อส่งอาจารย์</p>
+    </section>
+
+    <div class="progress-layout">
+      <section class="card panel progress-card" aria-labelledby="progress-title">
+        <div class="progress-summary">
+          <span><span class="big" id="progress-percent">0%</span></span>
+          <span class="small muted" id="progress-text">ผ่าน 0 จาก 0 บท</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="student-fields">
+          <div class="field">
+            <label for="student-name">ชื่อ–นามสกุล</label>
+            <input class="input" id="student-name" autocomplete="name" placeholder="เช่น สมชาย ใจดี">
+          </div>
+          <div class="field">
+            <label for="student-id">รหัสนักศึกษา</label>
+            <input class="input" id="student-id" inputmode="numeric" autocomplete="off" placeholder="เช่น 6612345678">
+          </div>
+        </div>
+        <div class="progress-actions">
+          <button class="btn btn-primary" type="button" id="export-btn">⬇ ส่งออกผลเป็น Excel</button>
+          <button class="btn btn-danger" type="button" id="reset-btn">↺ รีเซ็ตความก้าวหน้า</button>
+        </div>
+        <p class="small muted export-alt">ต้องการข้อมูลดิบ? <button class="link-btn" type="button" id="export-json-btn">ส่งออกเป็น JSON</button></p>
+        <a class="btn" id="continue-btn" href="lesson.html?id=01" style="margin-top:12px;width:100%">เริ่มบทที่ 1 →</a>
+      </section>
+
+      <section aria-labelledby="table-title">
+        <h2 id="table-title" style="font-size:1.1rem">สถานะรายบท</h2>
+        <div class="table-wrap"><table class="data progress-table" id="progress-table"></table></div>
+      </section>
+    </div>
+
+    <a class="card extra-link" href="teacher.html" style="margin-top:28px">
+      <span class="x-icon" aria-hidden="true">📊</span>
+      <div><h3>สำหรับอาจารย์: รวมคะแนนทั้งห้อง</h3><p>รวมไฟล์ Excel หรือ JSON ที่นักศึกษาส่งมา เป็นตารางเดียวทั้งห้อง พร้อมข้อสังเกตความผิดปกติ</p></div>
+    </a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      © <span data-year></span> <span data-site-name>TRU Maker Lab</span> · สื่อการสอนแบบเปิด ใช้งานออฟไลน์ได้
+    </div>
+  </footer>
+
+  <script type="module" src="js/pages/progress.js"></script>
+</body>
+</html>

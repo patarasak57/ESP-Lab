@@ -1,8 +1,11 @@
 // เครื่องมือ: PWM และ duty cycle — กราฟรูปคลื่น + LED จำลอง + โค้ดที่ตรงกัน
 // โหมด "duty + ความถี่" (ledcWrite) และโหมด "เวลาติด/ดับ" (digitalWrite + delay แบบบทไฟกะพริบ)
 import { sliderRow, segmented, h, fmt, fmtTime } from "./common.js";
+import { board, isUno } from "../board.js";
 
-const VCC = 3.3;
+// UNO: analogWrite() 8 บิต ความถี่คงที่ราว 490 Hz (ขา 5, 6 ราว 980 Hz) • ESP32: ledcAttach/ledcWrite ปรับได้
+const VCC = board.logicV;
+const PIN = isUno ? 9 : 2;
 
 export function mount(root, opts = {}) {
   const st = { mode: opts.mode ?? "pwm", duty: 50, freq: 1000, bits: 8, onMs: 500, offMs: 500 };
@@ -18,7 +21,7 @@ export function mount(root, opts = {}) {
         <div class="tl-stats" data-stats></div>
       </div>
     </div>
-    <div class="card tl-card"><h3>รูปคลื่นบนขา GPIO (3 คาบ)</h3><div data-wave></div></div>
+    <div class="card tl-card"><h3>รูปคลื่นบนขา${isUno ? "ดิจิทัล" : " GPIO"} (3 คาบ)</h3><div data-wave></div></div>
     <div class="card tl-card"><h3>โค้ดที่ได้ผลแบบนี้</h3><pre class="tl-code" data-code></pre></div>
   </div>`);
   root.appendChild(wrap);
@@ -46,14 +49,15 @@ export function mount(root, opts = {}) {
 
   function layout() {
     ctr.innerHTML = "";
-    if (st.mode === "pwm") ctr.append(sDuty.el, sFreq.el, bitsWrap);
+    if (st.mode === "pwm" && isUno) ctr.append(sDuty.el, h(`<p class="small muted" style="margin:0">UNO สร้าง PWM ด้วย <code>analogWrite()</code> ความละเอียด 8 บิต (0–255) ที่ความถี่คงที่ราว 490 Hz (ขา 5 และ 6 ราว 980 Hz) ใช้ได้เฉพาะขาที่มี ~</p>`));
+    else if (st.mode === "pwm") ctr.append(sDuty.el, sFreq.el, bitsWrap);
     else ctr.append(sOn.el, sOff.el, h(`<p class="small muted" style="margin:0">เหมือนโค้ดบทไฟกะพริบ: ลองลดเวลาทั้งสองให้เหลือ 10 ms แล้วดูว่า LED ยังดูกะพริบไหม</p>`));
     update();
   }
 
   // ค่าที่ใช้ร่วม: period (s), duty (0–1)
   function derived() {
-    if (st.mode === "pwm") return { period: 1 / st.freq, d: st.duty / 100 };
+    if (st.mode === "pwm") return { period: 1 / (isUno ? 490 : st.freq), d: st.duty / 100 };
     const total = st.onMs + st.offMs;
     return { period: Math.max(total, 1) / 1000, d: total ? st.onMs / total : 0 };
   }
@@ -61,21 +65,23 @@ export function mount(root, opts = {}) {
   function update() {
     const { period, d } = derived();
     const freq = 1 / period;
-    const max = (1 << st.bits) - 1;
+    const max = (1 << (isUno ? 8 : st.bits)) - 1;
     const vavg = d * VCC;
     $("[data-stats]").innerHTML = `
       <div class="tl-stat"><span>Duty cycle</span><b>${fmt(d * 100)}%</b></div>
       <div class="tl-stat"><span>ความถี่ / คาบ</span><b>${fmt(freq)} Hz · ${fmtTime(period)}</b></div>
       <div class="tl-stat"><span>แรงดันเฉลี่ย</span><b>${fmt(vavg)} V</b></div>
-      ${st.mode === "pwm" ? `<div class="tl-stat"><span>ค่า ledcWrite (${st.bits} บิต)</span><b>${Math.round(d * max)} / ${max}</b></div>` : ""}`;
+      ${st.mode === "pwm" ? `<div class="tl-stat"><span>ค่า ${isUno ? "analogWrite (8" : `ledcWrite (${st.bits}`} บิต)</span><b>${Math.round(d * max)} / ${max}</b></div>` : ""}`;
     blinking = freq <= 15 && d > 0 && d < 1;
     $("[data-seen]").textContent = d === 0 ? "ดับสนิท" : d === 1 ? "ติดสว่างเต็มที่" : blinking ? `กะพริบ ${fmt(freq)} ครั้งต่อวินาที` : freq < 50 ? "กะพริบเร็วจนเกือบเห็นเป็นแสงต่อเนื่อง" : `ติดค้าง ความสว่างประมาณ ${Math.round(d * 100)}%`;
     if (!blinking) setLed(d);
     loop();
     drawWave(period, d);
     $("[data-code]").textContent = st.mode === "pwm"
-      ? `const int LED_PIN = 2;\n\nvoid setup() {\n  ledcAttach(LED_PIN, ${Math.round(freq)}, ${st.bits});   // ขา, ความถี่ (Hz), ความละเอียด (บิต)\n}\n\nvoid loop() {\n  ledcWrite(LED_PIN, ${Math.round(d * max)});         // duty ${fmt(d * 100)}% ของ ${max}\n}`
-      : `void loop() {\n  digitalWrite(2, HIGH);\n  delay(${st.onMs});\n  digitalWrite(2, LOW);\n  delay(${st.offMs});\n}`;
+      ? (isUno
+        ? `const int LED_PIN = ${PIN};   // ขาที่มี ~\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(LED_PIN, ${Math.round(d * max)});   // duty ${fmt(d * 100)}% ของ ${max}\n}`
+        : `const int LED_PIN = ${PIN};\n\nvoid setup() {\n  ledcAttach(LED_PIN, ${Math.round(freq)}, ${st.bits});   // ขา, ความถี่ (Hz), ความละเอียด (บิต)\n}\n\nvoid loop() {\n  ledcWrite(LED_PIN, ${Math.round(d * max)});         // duty ${fmt(d * 100)}% ของ ${max}\n}`)
+      : `void loop() {\n  digitalWrite(${PIN}, HIGH);\n  delay(${st.onMs});\n  digitalWrite(${PIN}, LOW);\n  delay(${st.offMs});\n}`;
   }
 
   function setLed(level) {

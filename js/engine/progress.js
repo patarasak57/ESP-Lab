@@ -17,8 +17,10 @@
 // }
 // =============================================================
 import { SITE } from "../config.js";
+import { BOARD, isUno } from "../board.js";
 
-const KEY = `${SITE.storagePrefix}.progress.v1`;
+// แยกความก้าวหน้าตามบอร์ด เพราะบทของแต่ละฉบับไม่เหมือนกัน (ESP32 ใช้ key เดิมเพื่อไม่ให้ข้อมูลเก่าหาย)
+const KEY = isUno ? `${SITE.storagePrefix}.uno.progress.v1` : `${SITE.storagePrefix}.progress.v1`;
 const VERSION = 1;
 const HISTORY_MAX = 20; // เก็บประวัติการทำแบบทดสอบล่าสุดต่อบท
 
@@ -31,7 +33,16 @@ function emptyState() {
 
 function now() { return new Date().toISOString(); }
 
-function read() {
+// ชื่อและรหัสนักศึกษาใช้ร่วมกันทุกบอร์ด (ความก้าวหน้าแยกตามบอร์ด)
+const STUDENT_KEY = `${SITE.storagePrefix}.student`;
+function sharedStudent() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STUDENT_KEY) ?? "null");
+    return s && typeof s === "object" ? { name: String(s.name ?? ""), studentId: String(s.studentId ?? "") } : null;
+  } catch { return null; }
+}
+
+function readRaw() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return memoryFallback ? structuredClone(memoryFallback) : emptyState();
@@ -40,6 +51,12 @@ function read() {
   } catch {
     return memoryFallback ? structuredClone(memoryFallback) : emptyState();
   }
+}
+function read() {
+  const s = readRaw();
+  const shared = sharedStudent();
+  if (shared) s.student = shared;
+  return s;
 }
 
 // ป้องกันข้อมูลเสีย/รูปแบบเก่า
@@ -147,6 +164,7 @@ export function setStudent({ name, studentId }) {
   const s = read();
   if (name !== undefined) s.student.name = String(name).slice(0, 120);
   if (studentId !== undefined) s.student.studentId = String(studentId).slice(0, 40);
+  try { localStorage.setItem(STUDENT_KEY, JSON.stringify(s.student)); } catch { /* ignore */ }
   write(s);
 }
 
@@ -178,6 +196,7 @@ export function buildExport(lessonList) {
     app: SITE.name,
     format: "esp32lab-progress",
     formatVersion: VERSION,
+    board: BOARD,
     exportedAt: now(),
     student: s.student,
     summary: { lessonsTotal: sum.total, lessonsPassed: sum.passed, lessonsStarted: sum.started, percent: sum.percent },
@@ -206,7 +225,7 @@ export function downloadExport(lessonList) {
   const who = (data.student.studentId || data.student.name || "student").replace(/[^\p{L}\p{N}_-]+/gu, "_");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `esp32lab-${who}-${date}.json`;
+  a.download = `makerlab-${who}-${date}.json`;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);

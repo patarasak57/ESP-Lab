@@ -5,6 +5,9 @@
 import { SITE } from "../config.js";
 import { readXlsx, fromExcelDate } from "./xlsx-read.js";
 import { buildXlsx, STYLE } from "./xlsx.js";
+import { BOARDS, BOARD, board } from "../board.js";
+
+const boardIdFromName = (name) => Object.values(BOARDS).find((b) => b.full === name || b.id === name)?.id ?? "";
 
 const STATUS_FROM_TEXT = { "ผ่านแล้ว": "passed", "กำลังเรียน": "started" };
 const pad = (n) => String(n).padStart(2, "0");
@@ -28,6 +31,7 @@ function fromJson(obj) {
     name: String(obj.student?.name ?? "").trim(),
     studentId: String(obj.student?.studentId ?? "").trim(),
     exportedAt: obj.exportedAt ? new Date(obj.exportedAt) : null,
+    board: obj.board ?? "esp32",   // ไฟล์รุ่นก่อนมีตัวเลือกบอร์ดเป็นฉบับ ESP32
     lessons,
     resaved: "",
   };
@@ -69,6 +73,7 @@ function fromXlsxData({ sheets, meta }) {
     name: String(value("ชื่อ–นามสกุล") ?? "").trim(),
     studentId: String(value("รหัสนักศึกษา") ?? "").trim(),
     exportedAt: fromExcelDate(value("ส่งออกเมื่อ")),
+    board: boardIdFromName(value("ฉบับบอร์ด")) || "esp32",
     lessons,
     // ไฟล์ที่เว็บสร้างไม่มี sharedStrings/app.xml ถ้ามี แปลว่าถูกเปิดแล้วบันทึกใหม่ด้วยโปรแกรมอื่น
     resaved: meta.sharedStrings || meta.appName ? (meta.appName || "โปรแกรมตารางคำนวณ") : "",
@@ -108,6 +113,7 @@ function checkRecord(rec, lessonMeta) {
   if (!rec.name) notes.push("ไม่มีชื่อ");
   if (rec.exportedAt && rec.exportedAt.getTime() > Date.now() + 86400000) notes.push("วันที่ส่งออกอยู่ในอนาคต");
   if (rec.resaved) notes.push(`ไฟล์ถูกเปิดและบันทึกใหม่ด้วย ${rec.resaved}`);
+  if (rec.board && rec.board !== BOARD) notes.unshift(`ไฟล์เป็นฉบับ ${BOARDS[rec.board]?.full ?? rec.board} แต่หน้านี้เปิดฉบับ ${board.full} — เลือกบอร์ดให้ตรงก่อนรวมคะแนน`);
   return notes;
 }
 
@@ -173,7 +179,7 @@ export function lessonStats(students, lessonList) {
 export function buildClassWorkbook({ students }, lessonList) {
   const overview = {
     name: "ภาพรวมห้อง",
-    title: `${SITE.name} · สรุปผลการเรียนทั้งห้อง (${students.length} คน)`,
+    title: `${SITE.name} · ${board.full} · สรุปผลการเรียนทั้งห้อง (${students.length} คน)`,
     freeze: true, filter: true,
     columns: [
       { header: "ลำดับ", width: 6 }, { header: "รหัสนักศึกษา", width: 15 }, { header: "ชื่อ–นามสกุล", width: 26 },

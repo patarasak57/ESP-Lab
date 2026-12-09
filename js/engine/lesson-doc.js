@@ -7,7 +7,7 @@ import { SITE } from "../config.js";
 import { getCategory } from "./lessons.js";
 import { highlightLines } from "./highlight.js";
 import { getTool } from "../tools.js";
-import { LESSONS } from "../lessons/index.js";
+import { LESSONS } from "./lessons.js";
 
 export const lessonUrl = (id) => new URL(`lesson.html?id=${encodeURIComponent(id)}`, location.href).href;
 

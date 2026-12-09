@@ -1,11 +1,13 @@
 // รายการเครื่องมือโต้ตอบ (หน้าแรก + block type "tool" ในบทเรียน)
 // ready: false = ยังไม่สร้าง → แสดงป้าย "เร็ว ๆ นี้"
 // module = ชื่อไฟล์ใน /js/tools/ (มี = ฝังในบทเรียนได้, ไม่มี = แสดงเป็นลิงก์ เช่น board3d ที่หนัก)
+import { BOARD } from "./board.js";
+
 const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
 export const TOOLS = [
   {
-    id: "board3d", title: "บอร์ด ESP32 3 มิติ", desc: "หมุนดูบอร์ด แตะขาเพื่อดูชื่อและหน้าที่",
+    id: "board3d", only: "esp32", title: "บอร์ด ESP32 3 มิติ", desc: "หมุนดูบอร์ด แตะขาเพื่อดูชื่อและหน้าที่",
     href: "tools/board3d.html", ready: true,
     icon: I('<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>'),
   },
@@ -35,15 +37,18 @@ export const TOOLS = [
     icon: I('<path d="M2 17h3V7h5v10h3V7h3v10h6"/>'),
   },
   {
-    id: "layers", title: "ชั้นข้อมูล TCP/IP", desc: "ดูข้อความถูกห่อทีละชั้นก่อนส่งออกทาง Wi-Fi",
+    id: "layers", only: "esp32", title: "ชั้นข้อมูล TCP/IP", desc: "ดูข้อความถูกห่อทีละชั้นก่อนส่งออกทาง Wi-Fi",
     href: "tools/layers.html", ready: true, module: "layers",
     icon: I('<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
   },
   {
-    id: "subnet", title: "ตรวจเครือข่าย IP", desc: "ดูว่าสองอุปกรณ์อยู่เครือข่ายเดียวกันหรือไม่",
+    id: "subnet", only: "esp32", title: "ตรวจเครือข่าย IP", desc: "ดูว่าสองอุปกรณ์อยู่เครือข่ายเดียวกันหรือไม่",
     href: "tools/subnet.html", ready: true, module: "subnet",
     icon: I('<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>'),
   },
 ];
+
+/** เครื่องมือที่ใช้กับบอร์ดที่เลือก (บางตัวเป็นเรื่องของ ESP32 เท่านั้น เช่น บอร์ด 3 มิติ และเครือข่าย) */
+export const boardTools = () => TOOLS.filter((t) => !t.only || t.only === BOARD);
 
 export const getTool = (id) => TOOLS.find((t) => t.id === id);

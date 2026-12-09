@@ -10,8 +10,10 @@ const LEDS = [
   { id: "white", name: "ขาว", vf: 3.0, hex: "#e8eefc" },
 ];
 
+import { isUno } from "../board.js";
+
 export function mount(root, opts = {}) {
-  const st = { vs: opts.vs ?? 3.3, led: opts.led ?? "red", vf: 2.0, mA: opts.mA ?? 8 };
+  const st = { vs: opts.vs ?? (isUno ? 5 : 3.3), led: opts.led ?? "red", vf: 2.0, mA: opts.mA ?? 8 };
   st.vf = LEDS.find((l) => l.id === st.led).vf;
 
   root.innerHTML = "";
@@ -27,7 +29,9 @@ export function mount(root, opts = {}) {
 
   const vsSeg = segmented({
     label: "แรงดันแหล่งจ่าย", value: st.vs,
-    options: [{ value: 3.3, label: "3.3 V (GPIO ของ ESP32)" }, { value: 5, label: "5 V (ขา VIN)" }],
+    options: isUno
+      ? [{ value: 5, label: "5 V (ขาดิจิทัลของ UNO)" }, { value: 3.3, label: "3.3 V (ขา 3.3V)" }]
+      : [{ value: 3.3, label: "3.3 V (GPIO ของ ESP32)" }, { value: 5, label: "5 V (ขา VIN)" }],
     onChange: (v) => { st.vs = v; update(); },
   });
   const colorEl = h(`<div><div class="small muted" style="margin-bottom:6px">สี LED (กำหนดแรงดันตกคร่อม Vf)</div>
@@ -65,9 +69,9 @@ export function mount(root, opts = {}) {
     const pR = vr * iReal;
     const bands = resistorBands(rStd);
     let warn = "";
-    if (vr < 0.6) warn += note("warn", `แรงดันเหลือคร่อมตัวต้านทานเพียง ${fmt(vr)} V ความสว่างจะเปลี่ยนมากเมื่อแรงดันแกว่งเล็กน้อย LED สีน้ำเงิน/ขาวที่ 3.3 V จึงมักหรี่กว่าที่คาด`);
-    if (iReal > 0.02) warn += note("warn", "กระแสเกิน 20 mA — สูงเกินที่แนะนำสำหรับขา GPIO ของ ESP32 (แนะนำ 5–12 mA)");
-    else warn += note("ok", "ค่านี้ปลอดภัยต่อทั้ง LED และขา GPIO ของ ESP32");
+    if (vr < 0.6) warn += note("warn", `แรงดันเหลือคร่อมตัวต้านทานเพียง ${fmt(vr)} V ความสว่างจะเปลี่ยนมากเมื่อแรงดันแกว่งเล็กน้อย ${isUno ? "" : "LED สีน้ำเงิน/ขาวที่ 3.3 V จึงมักหรี่กว่าที่คาด"}`);
+    if (iReal > 0.02) warn += note("warn", (isUno ? "กระแสเกิน 20 mA — สูงเกินที่แนะนำสำหรับขาดิจิทัลของ UNO" : "กระแสเกิน 20 mA — สูงเกินที่แนะนำสำหรับขา GPIO ของ ESP32 (แนะนำ 5–12 mA)"));
+    else warn += note("ok", (isUno ? "ค่านี้ปลอดภัยต่อทั้ง LED และขาของ UNO" : "ค่านี้ปลอดภัยต่อทั้ง LED และขา GPIO ของ ESP32"));
     $("[data-result]").innerHTML = `
       <div class="tl-readout"><span class="lbl">ใช้ตัวต้านทานค่ามาตรฐาน (E12) อย่างน้อย</span><span class="big">${formatOhms(rStd)}</span></div>
       ${resistorSvg(bands, { width: 260 })}
@@ -87,7 +91,7 @@ export function mount(root, opts = {}) {
     $("[data-circuit]").innerHTML = `
     <svg class="tl-svg" viewBox="0 0 520 150" role="img" aria-label="วงจร GPIO ต่อตัวต้านทานและ LED ลงกราวด์">
       <rect x="10" y="35" width="90" height="92" rx="8" style="fill:var(--surface-2);stroke:var(--border-strong)" stroke-width="1.5"/>
-      <text x="55" y="70" text-anchor="middle" style="fill:var(--text);font:600 14px var(--font-sans)">${st.vs === 5 ? "VIN" : "GPIO"}</text>
+      <text x="55" y="70" text-anchor="middle" style="fill:var(--text);font:600 14px var(--font-sans)">${isUno ? (st.vs === 5 ? "ขา D" : "3.3V") : st.vs === 5 ? "VIN" : "GPIO"}</text>
       <text x="55" y="90" text-anchor="middle" style="fill:var(--text-2);font:600 13px var(--font-mono)">${st.vs} V</text>
       <polyline points="100,60 170,60" fill="none" style="stroke:#e5484d" stroke-width="3"/>
       <polyline points="170,60 180,60 186,46 198,74 210,46 222,74 234,46 246,74 252,60 300,60" fill="none" style="stroke:var(--text)" stroke-width="2.5" stroke-linejoin="round"/>

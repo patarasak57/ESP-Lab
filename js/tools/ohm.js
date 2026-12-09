@@ -2,8 +2,10 @@
 import { sliderRow, segmented, h, fmt, fmtCurrent, note } from "./common.js";
 import { formatOhms } from "../engine/resistor-colors.js";
 
+import { isUno } from "../board.js";
+
 export function mount(root, opts = {}) {
-  const st = { solve: opts.solve ?? "I", V: opts.V ?? 3.3, I: opts.I ?? 0.015, R: opts.R ?? 220 };
+  const st = { solve: opts.solve ?? "I", V: opts.V ?? (isUno ? 5 : 3.3), I: opts.I ?? 0.015, R: opts.R ?? 220 };
 
   root.innerHTML = "";
   const wrap = h(`<div class="tl">
@@ -74,8 +76,8 @@ export function mount(root, opts = {}) {
       <div class="tl-stat"><span>กำลังไฟ P = V × I</span><b>${P >= 1 ? fmt(P) + " W" : fmt(P * 1000) + " mW"}</b></div>`;
     let warn = "";
     if (P > 0.25) warn += note("danger", `กำลังไฟ ${fmt(P)} W เกินพิกัดตัวต้านทานทั่วไป (¼ W = 0.25 W) ตัวต้านทานจะร้อนจนไหม้ได้`);
-    if (st.I > 0.04) warn += note("warn", "กระแสเกิน 40 mA ซึ่งเป็นค่าสูงสุดที่ขา GPIO ของ ESP32 จ่ายได้ — ห้ามต่อโหลดแบบนี้กับขา GPIO โดยตรง");
-    else if (st.I > 0 && st.I <= 0.02 && st.V <= 3.3 && st.V > 0) warn += note("ok", "กระแสระดับนี้ปลอดภัยสำหรับขา GPIO ของ ESP32");
+    if (st.I > 0.04) warn += note("warn", isUno ? "กระแสเกิน 40 mA ซึ่งเป็นค่าสูงสุดที่ขาดิจิทัลของ UNO จ่ายได้ — ห้ามต่อโหลดแบบนี้กับขาโดยตรง" : "กระแสเกิน 40 mA ซึ่งเป็นค่าสูงสุดที่ขา GPIO ของ ESP32 จ่ายได้ — ห้ามต่อโหลดแบบนี้กับขา GPIO โดยตรง");
+    else if (st.I > 0 && st.I <= 0.02 && st.V <= (isUno ? 5 : 3.3) && st.V > 0) warn += note("ok", isUno ? "กระแสระดับนี้ปลอดภัยสำหรับขาดิจิทัลของ UNO (แนะนำไม่เกิน 20 mA)" : "กระแสระดับนี้ปลอดภัยสำหรับขา GPIO ของ ESP32");
     $("[data-warn]").innerHTML = warn;
     drawCircuit(P);
     drawTriangle();

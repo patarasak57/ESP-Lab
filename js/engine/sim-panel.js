@@ -9,6 +9,7 @@ import { createScene } from "./scene3d.js";
 import { preloadPartFonts } from "./parts.js";
 import { buildCircuit } from "./sim-scene.js";
 import { createSimulator } from "./simulator.js";
+import { unoPinName } from "./uno-pins.js";
 import { highlightLines } from "./highlight.js";
 import { partInfoHtml } from "./part-info.js";
 import { createPhone } from "./phone.js";
@@ -85,7 +86,9 @@ export async function mountSimPanel(panel, lesson) {
   infoEl.innerHTML = partInfoHtml(null);
 
   // ---------- simulator ----------
-  const sim = createSimulator();
+  const isUnoBoard = simDef.circuit?.board?.type === "uno";
+  const sim = createSimulator({ adcBits: isUnoBoard ? 10 : 12 });
+  const pname = (g) => (isUnoBoard ? unoPinName(g) : `GPIO ${g}`);
   const watch = simDef.watch ?? [];
 
   // ---------- 3D ----------
@@ -151,6 +154,8 @@ export async function mountSimPanel(panel, lesson) {
   // รูปแบบใน sim.inputs:
   //   { type: "button", part: "btn1", gpio: 4, label: "ปุ่ม D4" }          ← กด = LOW (activeLow)
   //   { type: "touch",  part: "pad1", gpio: 4, label: "แตะแผ่นโลหะ" }      ← touchRead() ลดลงเมื่อแตะ
+  //   { type: "button", ..., activeLow: false, idle: 0 }                 ← โมดูลที่ขับขาเอง: กด = HIGH, ปล่อย = idle
+  //   slider + also: [{ gpio: 2, toInput: (v) => ({ digital: v > 40 ? 0 : 1 }) }]  ← ขา DO ที่เปลี่ยนตามค่า AO
   //   { type: "toggle", gpio: 4, label: "ถอดสาย", toInput: (on) => ({ dhtFail: on }) }  ← สวิตช์เปิด/ปิด
   //   { type: "slider", part: "pot1", gpio: 4, label: "หมุน VR", min: 0, max: 100, value: 50, unit: "%",
   //     toAnalog: (v) => ค่า ADC 0–4095, toPart: (v) => 0–1 (หมุนชิ้นส่วน), ambient: (v) => 0–1 (แสงในฉาก) }
@@ -172,6 +177,8 @@ export async function mountSimPanel(panel, lesson) {
         out.textContent = inp.format ? inp.format(v) : `${v}${inp.unit ? " " + inp.unit : ""}`;
         if (inp.toAnalog) sim.setInput(inp.gpio, { analog: inp.toAnalog(v) });
         if (inp.toInput) sim.setInput(inp.gpio, inp.toInput(v));
+        // also: ขาอื่นที่เปลี่ยนตามค่าเดียวกัน เช่น ขา DO ของโมดูลที่มีทั้ง AO และ DO
+        for (const x of inp.also ?? []) sim.setInput(x.gpio, x.toInput(v));
         if (inp.toNet) sim.setNet(inp.toNet(v));
         if (inp.toPart) part?.setValue?.(inp.toPart(v));
         if (inp.ambient) view?.setAmbient(inp.ambient(v));
@@ -250,11 +257,13 @@ export async function mountSimPanel(panel, lesson) {
       part?.setPressed?.(down);
       if (inp.type === "touch") sim.setInput(inp.gpio, { touch: down });
       // ปุ่มต่อลง GND (activeLow) → กด = LOW, ปล่อย = ลอย (ใช้ค่าจาก pull-up)
-      else sim.setInput(inp.gpio, { digital: down ? (inp.activeLow === false ? 1 : 0) : null });
+      // idle: ค่าตอนปล่อยของโมดูลที่ขับขาเอง (เช่น เซนเซอร์อินฟราเรดปกติเป็น HIGH)
+      else sim.setInput(inp.gpio, { digital: down ? (inp.activeLow === false ? 1 : 0) : (inp.idle ?? null) });
       view?.requestRender();
     };
     if (part?.info) part.info.onPress = set;
     if (inp.type === "touch") sim.setInput(inp.gpio, { touch: false }); // ให้แถบสถานะแสดงค่า touch ตั้งแต่แรก
+    if (inp.idle !== undefined) sim.setInput(inp.gpio, { digital: inp.idle });
     btn.addEventListener("pointerdown", (e) => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch { /* ไม่สำคัญ */ } set(true); });
     for (const ev of ["pointerup", "pointercancel"]) btn.addEventListener(ev, () => set(false));
     btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); set(true); } });
@@ -368,29 +377,29 @@ export async function mountSimPanel(panel, lesson) {
       const lv = s.level;
       const inp = sim.getInput(g);
       if (inp.temp !== undefined) {
-        return `<span class="chip pin-state in">GPIO ${g}: ${inp.dhtFail ? "อ่านไม่ได้" : `${inp.temp} °C · ${inp.hum} %`}</span>`;
+        return `<span class="chip pin-state in">${pname(g)}: ${inp.dhtFail ? "อ่านไม่ได้" : `${inp.temp} °C · ${inp.hum} %`}</span>`;
       }
       const hasInput = inp.touch !== undefined || inp.analog !== undefined || inp.pulseUs !== undefined || (inp.digital !== undefined && inp.digital !== null);
       if (!s.configured && s.mode !== "OUTPUT" && !hasInput && !sim.servoAttached(g) && !toneMap.get(g)) {
-        return `<span class="chip pin-state">GPIO ${g}: ยังไม่ตั้งค่า</span>`;
+        return `<span class="chip pin-state">${pname(g)}: ยังไม่ตั้งค่า</span>`;
       }
-      if (sim.servoAttached(g)) return `<span class="chip pin-state on">GPIO ${g}: servo ${Math.round(sim.servoAngle(g))}°</span>`;
-      if (toneMap.get(g)) return `<span class="chip pin-state on">GPIO ${g}: tone ${toneMap.get(g)} Hz</span>`;
+      if (sim.servoAttached(g)) return `<span class="chip pin-state on">${pname(g)}: servo ${Math.round(sim.servoAngle(g))}°</span>`;
+      if (toneMap.get(g)) return `<span class="chip pin-state on">${pname(g)}: tone ${toneMap.get(g)} Hz</span>`;
       if (s.mode !== "OUTPUT" && inp.pulseUs !== undefined) {
-        return `<span class="chip pin-state in">GPIO ${g}: echo ${Math.round(inp.pulseUs)} µs</span>`;
+        return `<span class="chip pin-state in">${pname(g)}: echo ${Math.round(inp.pulseUs)} µs</span>`;
       }
       if (s.mode !== "OUTPUT" && inp.touch !== undefined) {
-        return `<span class="chip pin-state in">GPIO ${g}: touch ≈ ${inp.touch ? 15 : 72}</span>`;
+        return `<span class="chip pin-state in">${pname(g)}: touch ≈ ${inp.touch ? 15 : 72}</span>`;
       }
       if (s.mode !== "OUTPUT" && inp.analog !== undefined) {
-        return `<span class="chip pin-state in">GPIO ${g}: ADC ${sim.analogRead(g)}</span>`;
+        return `<span class="chip pin-state in">${pname(g)}: ADC ${sim.analogRead(g)}</span>`;
       }
       if (s.mode !== "OUTPUT") {
         const v = sim.digitalRead(g);
-        return `<span class="chip pin-state in ${v ? "" : "low"}">GPIO ${g}: ${v ? "HIGH" : "LOW"} (อินพุต)</span>`;
+        return `<span class="chip pin-state in ${v ? "" : "low"}">${pname(g)}: ${v ? "HIGH" : "LOW"} (อินพุต)</span>`;
       }
       const txt = s.pwm ? `PWM ${Math.round(lv * 100)}%` : lv ? "HIGH" : "LOW";
-      return `<span class="chip pin-state ${lv > 0 ? "on" : ""}">GPIO ${g}: ${txt}</span>`;
+      return `<span class="chip pin-state ${lv > 0 ? "on" : ""}">${pname(g)}: ${txt}</span>`;
     }).join(" ");
   }
   sim.on("pin", (g, s) => {
