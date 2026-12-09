@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": -125,
+      "left": 20,
+      "attrs": {
+        "transistor": "pnp"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": -110,
+      "left": 380,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -95,
+      "left": 190,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "lamp",
+      "top": -150,
+      "left": 280,
+      "attrs": {
+        "color": "yellow",
+        "label": "หลอดไฟ (โหลด)"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "relay1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "relay1:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "relay1:IN",
+      "uno:7",
+      "orange",
+      []
+    ],
+    [
+      "uno:4",
+      "btn1:1.l",
+      "yellow",
+      []
+    ],
+    [
+      "btn1:2.l",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "relay1:COM",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "relay1:NO",
+      "r1:1",
+      "violet",
+      []
+    ],
+    [
+      "r1:2",
+      "lamp:A",
+      "violet",
+      []
+    ],
+    [
+      "lamp:C",
+      "uno:GND.3",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

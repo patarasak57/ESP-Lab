@@ -70,7 +70,10 @@ export default {
         เพื่อไม่ให้รีเลย์กระตุกตอนบอร์ดเริ่มทำงาน ซึ่งสำคัญมากถ้าคุมปั๊มหรือมอเตอร์</p>
         <h2>กดสลับด้วยการตรวจขอบสัญญาณ</h2>
         <p>ต้องการกดครั้งหนึ่งเปิด กดอีกครั้งปิด จึงต้องทำงานเฉพาะ <strong>จังหวะเริ่มกด</strong> คือสถานะเปลี่ยนจาก HIGH เป็น LOW
-        (<code>button == LOW &amp;&amp; lastButton == HIGH</code>) ไม่ใช่ทุกรอบที่กดค้าง</p>`,
+        (<code>button != lastButton</code> แล้วตรวจว่า <code>button == LOW</code>) ไม่ใช่ทุกรอบที่กดค้าง</p>
+        <p>หน้าสัมผัสของปุ่มจะเด้งไปมาหลายครั้งในไม่กี่มิลลิวินาที <strong>ทั้งตอนกดและตอนปล่อย</strong>
+        ถ้าหน่วงเฉพาะตอนกด การเด้งตอนปล่อยจะดูเหมือนกดใหม่ แล้วรีเลย์สลับซ้ำ
+        จึงหน่วง <code>delay(50)</code> ทุกครั้งที่ปุ่มเปลี่ยนสถานะ</p>`,
     },
     {
       type: "callout",
@@ -121,11 +124,13 @@ void setup() {
 
 void loop() {
   int button = digitalRead(BUTTON_PIN);
-  if (button == LOW && lastButton == HIGH) {   // เพิ่งกด (ขอบขาลง)
-    relayOn = !relayOn;
-    digitalWrite(RELAY_PIN, relayOn ? RELAY_ON : RELAY_OFF);
-    Serial.println(relayOn ? "รีเลย์: เปิด" : "รีเลย์: ปิด");
-    delay(50);                                 // กันสัญญาณเด้ง
+  if (button != lastButton) {                  // ปุ่มเปลี่ยนสถานะ (กดหรือปล่อย)
+    if (button == LOW) {                       // เปลี่ยนเป็น LOW = เพิ่งกด (ขอบขาลง)
+      relayOn = !relayOn;
+      digitalWrite(RELAY_PIN, relayOn ? RELAY_ON : RELAY_OFF);
+      Serial.println(relayOn ? "รีเลย์: เปิด" : "รีเลย์: ปิด");
+    }
+    delay(50);                                 // กันสัญญาณเด้ง ทั้งตอนกดและตอนปล่อย
   }
   lastButton = button;
 }`,
@@ -136,11 +141,12 @@ void loop() {
       12: "เขียนค่าลงขาก่อนตั้งเป็นเอาต์พุต ขาจะเป็น HIGH ตั้งแต่เริ่ม รีเลย์จึงไม่กระตุก",
       13: "เปิดเป็นเอาต์พุต",
       17: "อ่านปุ่ม (pull-up: กด = LOW)",
-      18: "<strong>ขอบขาลง:</strong> รอบนี้ LOW แต่รอบก่อน HIGH = เพิ่งกดพอดี ถ้ากดค้างจะไม่เข้าเงื่อนไขซ้ำ",
-      19: "สลับสถานะ",
-      20: "เลือกค่าที่จะเขียนด้วย <code>? :</code> ตามสถานะใหม่",
-      22: "หน่วงสั้น ๆ กันหน้าสัมผัสปุ่มเด้ง — ยอมรับได้เพราะเกิดเฉพาะตอนกด",
-      24: "จำสถานะไว้เทียบในรอบถัดไป",
+      18: "ทำเฉพาะรอบที่สถานะปุ่มต่างจากรอบก่อน ถ้ากดค้างหรือปล่อยค้างจะไม่เข้าเงื่อนไขซ้ำ",
+      19: "<strong>ขอบขาลง:</strong> เปลี่ยนแล้วเป็น LOW = เพิ่งกดพอดี (ถ้าเป็น HIGH คือเพิ่งปล่อย ไม่ต้องสลับ)",
+      20: "สลับสถานะ",
+      21: "เลือกค่าที่จะเขียนด้วย <code>? :</code> ตามสถานะใหม่",
+      24: "หน่วงสั้น ๆ ให้หน้าสัมผัสหยุดเด้ง ทำทั้งตอนกดและตอนปล่อย ไม่งั้นการเด้งตอนปล่อยจะถูกนับเป็นการกดใหม่",
+      26: "จำสถานะไว้เทียบในรอบถัดไป",
     },
   },
 
@@ -178,12 +184,13 @@ void loop() {
       ],
       loop: [
         { line: 17, action: (s) => { s.vars.button = s.digitalRead(4); } },
-        { line: 18, action: (s) => (s.vars.button === s.LOW && (s.vars.last ?? s.HIGH) === s.HIGH ? null : "end") },
-        { line: 19, action: (s) => { s.vars.on = !s.vars.on; } },
-        { line: 20, action: (s) => s.digitalWrite(26, s.vars.on ? s.LOW : s.HIGH) },
-        { line: 21, action: (s) => s.serialPrintln(s.vars.on ? "รีเลย์: เปิด" : "รีเลย์: ปิด") },
-        { line: 22, delay: 50 },
-        { line: 24, label: "end", action: (s) => { s.vars.last = s.vars.button; } },
+        { line: 18, action: (s) => (s.vars.button !== (s.vars.last ?? s.HIGH) ? null : "end") },
+        { line: 19, action: (s) => (s.vars.button === s.LOW ? null : "debounce") },
+        { line: 20, action: (s) => { s.vars.on = !s.vars.on; } },
+        { line: 21, action: (s) => s.digitalWrite(26, s.vars.on ? s.LOW : s.HIGH) },
+        { line: 22, action: (s) => s.serialPrintln(s.vars.on ? "รีเลย์: เปิด" : "รีเลย์: ปิด") },
+        { line: 24, label: "debounce", delay: 50 },
+        { line: 26, label: "end", action: (s) => { s.vars.last = s.vars.button; } },
       ],
     },
   },
@@ -220,10 +227,10 @@ void loop() {
       },
       {
         type: "mcq",
-        q: "เงื่อนไข button == LOW && lastButton == HIGH ตรวจจับเหตุการณ์ใด",
-        choices: ["กดปุ่มค้างอยู่", "จังหวะเริ่มกดปุ่ม", "ปล่อยปุ่ม", "ปุ่มเสีย"],
+        q: "ถ้าหน่วง delay(50) เฉพาะตอนเริ่มกด แต่ไม่หน่วงตอนปล่อยปุ่ม จะเกิดอะไรได้",
+        choices: ["รีเลย์ไม่ทำงานเลย", "การเด้งตอนปล่อยถูกนับเป็นการกดใหม่ รีเลย์สลับซ้ำ", "บอร์ดรีเซ็ต", "ไม่มีผลอะไร"],
         answer: 1,
-        explain: "รอบก่อนยังไม่กด รอบนี้กดแล้ว = ขอบขาลง เกิดครั้งเดียวต่อการกด",
+        explain: "หน้าสัมผัสเด้งทั้งตอนกดและตอนปล่อย ช่วงเด้งตอนปล่อยมีจังหวะ HIGH → LOW ซึ่งดูเหมือนเพิ่งกด จึงต้องหน่วงทุกครั้งที่สถานะเปลี่ยน",
       },
       {
         type: "tf",
