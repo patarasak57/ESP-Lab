@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonar1",
+      "top": -160,
+      "left": 60,
+      "attrs": {
+        "distance": "50"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rG",
+      "top": 250,
+      "left": 90,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rY",
+      "top": 250,
+      "left": 140,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rR",
+      "top": 250,
+      "left": 190,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledFar",
+      "top": 300,
+      "left": 80,
+      "attrs": {
+        "color": "green",
+        "label": "ไกล"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledMid",
+      "top": 300,
+      "left": 130,
+      "attrs": {
+        "color": "yellow",
+        "label": "กลาง"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledNear",
+      "top": 300,
+      "left": 180,
+      "attrs": {
+        "color": "red",
+        "label": "ใกล้"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "sonar1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "sonar1:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "sonar1:TRIG",
+      "uno:7",
+      "blue",
+      []
+    ],
+    [
+      "sonar1:ECHO",
+      "uno:8",
+      "green",
+      []
+    ],
+    [
+      "uno:4",
+      "rG:1",
+      "green",
+      []
+    ],
+    [
+      "rG:2",
+      "ledFar:A",
+      "green",
+      []
+    ],
+    [
+      "ledFar:C",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "uno:5",
+      "rY:1",
+      "gold",
+      []
+    ],
+    [
+      "rY:2",
+      "ledMid:A",
+      "gold",
+      []
+    ],
+    [
+      "ledMid:C",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "uno:6",
+      "rR:1",
+      "red",
+      []
+    ],
+    [
+      "rR:2",
+      "ledNear:A",
+      "red",
+      []
+    ],
+    [
+      "ledNear:C",
+      "uno:GND.3",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

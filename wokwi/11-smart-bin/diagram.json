@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonar1",
+      "top": -150,
+      "left": 60,
+      "attrs": {
+        "distance": "100"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": -140,
+      "left": 300,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "sonar1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "sonar1:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "sonar1:TRIG",
+      "uno:7",
+      "blue",
+      []
+    ],
+    [
+      "sonar1:ECHO",
+      "uno:8",
+      "green",
+      []
+    ],
+    [
+      "servo1:PWM",
+      "uno:9",
+      "orange",
+      []
+    ],
+    [
+      "servo1:V+",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "servo1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

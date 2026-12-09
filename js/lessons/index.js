@@ -92,4 +92,6 @@ export const LESSONS_UNO = [
   { id: "25", file: "./uno/25-ir-obstacle.js", title: "อินฟราเรดหลบสิ่งกีดขวาง นับวัตถุ", after: ["06"] },
   { id: "26", file: "./uno/26-ds1302.js", title: "นาฬิกาเวลาจริง DS1302", after: ["04"], outsideKit: "DS1302" },
   { id: "27", file: "./uno/27-water-level.js", title: "เซนเซอร์วัดระดับน้ำ", after: ["16"] },
+  { id: "28", file: "./uno/28-smart-parking.js", title: "โครงงาน: ที่จอดรถอัจฉริยะ", after: ["11", "13", "25"] },
+  { id: "29", file: "./uno/29-hc-sr04.js", title: "HC-SR04 วัดระยะด้วยคลื่นอัลตราโซนิก", after: ["04"] },
 ];

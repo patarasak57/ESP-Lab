@@ -1050,6 +1050,7 @@ export function createPiezo(o = {}) {
 // =============================================================
 // Servo SG90 — ตัวอยู่นอกเบรดบอร์ด (at) มีสาย 3 เส้นมาเสียบที่ pins = [GND, VCC, SIG]
 // o.bin = true → มีถังขยะที่ฝาเปิดตามมุมเซอร์โว (บทถังขยะอัตโนมัติ)
+// o.gate = true → ไม้กั้นลายแดง-ขาว 0° = ปิด (แนวนอน) 90° = ยกตั้งขึ้น (บทที่จอดรถอัจฉริยะ)
 // =============================================================
 export function createServo(o = {}) {
   const at = o.at;
@@ -1075,7 +1076,7 @@ export function createServo(o = {}) {
   horn.add(hub);
   servo.add(horn);
   // ไม้โปรแทรกเตอร์ใต้แขน: 0° ขวา, 90° หน้า, 180° ซ้าย
-  if (!o.bin) {
+  if (!o.bin && !o.gate) {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 256;
     const k = cv.getContext("2d");
@@ -1146,18 +1147,33 @@ export function createServo(o = {}) {
     g.add(sign);
   }
 
+  // ไม้กั้น (ตัวเลือก): หมุนรอบแกนหน้า-หลังที่ปลายแกนเซอร์โว
+  let gate = null;
+  if (o.gate) {
+    gate = new THREE.Group();
+    gate.position.set(at.x + 6, at.y + 33, at.z + 2);
+    const red = new THREE.MeshStandardMaterial({ color: 0xd8322a, roughness: 0.5 });
+    const wht = new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.5 });
+    for (let i = 0; i < 8; i++) gate.add(box(9, 3, 3, i % 2 ? wht : red, 4.5 + i * 9, 0, 0));
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 4, 20), red);
+    hub.rotation.x = Math.PI / 2;
+    gate.add(hub);
+    g.add(gate);
+  }
+
   const hit = hitBox(34, 32, 16, at.x, at.y + 16, at.z);
   g.add(hit);
   let current = 90, target = 90;
   const apply = () => {
     horn.rotation.y = (-current * Math.PI) / 180; // 0° = ขวา, 90° = หันเข้าหากล้อง, 180° = ซ้าย (ตรงกับไม้โปรแทรกเตอร์)
     if (lid) lid.rotation.x = (-Math.min(current, 110) * Math.PI) / 180;
+    if (gate) gate.rotation.z = (Math.min(current, 90) * Math.PI) / 180;
   };
   const api = {
     kind: "servo",
     object: g,
     pickables: [{ mesh: hit, info: { type: "component", id: o.id ?? "servo", part: "servo", priority: 5,
-      title: "เซอร์โวมอเตอร์ SG90",
+      title: o.gate ? "เซอร์โว SG90 + ไม้กั้นทางเข้า" : "เซอร์โวมอเตอร์ SG90",
       desc: "มอเตอร์ที่หมุนไปยังมุม 0–180° ตามความกว้างพัลส์ที่ส่งมาทุก 20 ms สายน้ำตาล = GND, แดง = ไฟเลี้ยง 5 V, ส้ม = สัญญาณ" } }],
     get angle() { return current; },
     setTarget(a) { target = a; },
