@@ -1,4 +1,4 @@
-// บทที่ 29: วัดระยะด้วย HC-SR04 แสดงผลด้วยไฟ 3 ดวง
+// บทที่ 28: วัดระยะด้วย HC-SR04 แสดงผลด้วยไฟ 3 ดวง
 const int TRIG_PIN = 7;
 const int ECHO_PIN = 8;
 const int LED_FAR = 4;     // เขียว: ไกลกว่า 30 cm

@@ -1,10 +1,10 @@
-// ฉบับ UNO บทที่ 29 — HC-SR04 วัดระยะด้วยคลื่นอัลตราโซนิก (บทเซนเซอร์จากชุดคิต ไม่มีต้นฉบับ ESP32)
+// ฉบับ UNO บทที่ 28 — HC-SR04 วัดระยะด้วยคลื่นอัลตราโซนิก (บทเซนเซอร์จากชุดคิต ไม่มีต้นฉบับ ESP32)
 // TRIG ขา 7, ECHO ขา 8 (UNO ใช้ 5 V ต่อตรงได้) • LED เขียว/เหลือง/แดง ขา 4/5/6 บอกระยะไกล–กลาง–ใกล้
 // วงจร HC-SR04 ยกมาจากบทถังขยะ (บทที่ 11) ส่วน LED ใช้ kitCircuit แบบบทชุดคิต
 import smartBin from "./11-smart-bin.js";
 import { kitCircuit, lineFinder } from "./kit.js";
 
-const SOURCE = `// บทที่ 29: วัดระยะด้วย HC-SR04 แสดงผลด้วยไฟ 3 ดวง
+const SOURCE = `// บทที่ 28: วัดระยะด้วย HC-SR04 แสดงผลด้วยไฟ 3 ดวง
 const int TRIG_PIN = 7;
 const int ECHO_PIN = 8;
 const int LED_FAR = 4;     // เขียว: ไกลกว่า 30 cm
@@ -65,7 +65,7 @@ const circuit = {
 };
 
 export default {
-  id: "29",
+  id: "28",
   board: "uno",
   category: "sensor",
   title: "HC-SR04 วัดระยะด้วยคลื่นอัลตราโซนิก",
@@ -124,8 +124,8 @@ export default {
   <text x="190" y="140" text-anchor="middle" style="font:12px var(--font-sans);fill:var(--text-2)">ส่ง 8 ลูก 40 kHz</text>
   <text x="485" y="140" text-anchor="middle" style="font:12px var(--font-sans);fill:var(--text-2)">เสียงสะท้อนกลับ</text>
   <polyline fill="none" style="stroke:#30a46c" stroke-width="2.5" points="80,182 220,182 220,156 470,156 470,182 600,182"/>
-  <line x1="220" y1="196" x2="470" y2="196" style="stroke:var(--text-3)" marker-start="url(#a29)" marker-end="url(#a29)"/>
-  <defs><marker id="a29" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text-3)"/></marker></defs>
+  <line x1="220" y1="196" x2="470" y2="196" style="stroke:var(--text-3)" marker-start="url(#a28)" marker-end="url(#a28)"/>
+  <defs><marker id="a28" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text-3)"/></marker></defs>
   <text x="345" y="150" text-anchor="middle" style="font:600 12px var(--font-sans);fill:var(--text)">pulseIn(ECHO_PIN, HIGH) = เวลาไป–กลับ</text>
 </svg>`,
     },
@@ -148,7 +148,7 @@ export default {
       type: "callout",
       variant: "tip",
       title: "นำไปใช้ต่อ",
-      html: "<p>บทที่ 11 ใช้ระยะที่วัดได้สั่งเซอร์โวเปิดฝาถังขยะ และบทที่ 28 ใช้ตรวจรถหน้าไม้กั้นที่จอดรถ ทั้งสองบทใช้ฟังก์ชันวัดระยะชุดเดียวกับบทนี้</p>",
+      html: "<p>บทที่ 11 ใช้ระยะที่วัดได้สั่งเซอร์โวเปิดฝาถังขยะ และบทที่ 29 ใช้ตรวจรถหน้าไม้กั้นที่จอดรถ ทั้งสองบทใช้ฟังก์ชันวัดระยะชุดเดียวกับบทนี้</p>",
     },
   ],
 

@@ -1,10 +1,10 @@
-// ฉบับ UNO บทที่ 28 — โครงงาน: ที่จอดรถอัจฉริยะ (บทโครงงานวันที่ 2 ของการอบรม ไม่มีต้นฉบับ ESP32)
+// ฉบับ UNO บทที่ 29 — โครงงาน: ที่จอดรถอัจฉริยะ (บทโครงงานวันที่ 2 ของการอบรม ไม่มีต้นฉบับ ESP32)
 // HC-SR04 ทางเข้า (TRIG 7, ECHO 8) → เซอร์โวไม้กั้นขา 9 • IR ทางออกขา 2 นับรถออก • LED ว่าง ขา 5 / เต็ม ขา 6
 // วงจรต่อยอดจากบทถังขยะ (บทที่ 11) แล้วเพิ่มโมดูล IR กับ LED 2 ดวงแบบบทชุดคิต
 import smartBin from "./11-smart-bin.js";
 import { kitCircuit, lineFinder } from "./kit.js";
 
-const SOURCE = `// บทที่ 28: ที่จอดรถอัจฉริยะ
+const SOURCE = `// บทที่ 29: ที่จอดรถอัจฉริยะ
 #include <Servo.h>
 
 const int TRIG_PIN = 7;        // HC-SR04 ทางเข้า
@@ -115,7 +115,7 @@ const circuit = {
 };
 
 export default {
-  id: "28",
+  id: "29",
   board: "uno",
   category: "project",
   title: "โครงงาน: ที่จอดรถอัจฉริยะ",
@@ -144,7 +144,7 @@ export default {
         <div class="table-wrap"><table class="data">
           <thead><tr><th>อุปกรณ์</th><th>ขา UNO</th><th>มาจากบท</th></tr></thead>
           <tbody>
-            <tr><td>HC-SR04 (TRIG / ECHO)</td><td>7 / 8</td><td>บทที่ 11 ถังขยะอัตโนมัติ</td></tr>
+            <tr><td>HC-SR04 (TRIG / ECHO)</td><td>7 / 8</td><td>บทที่ 28 HC-SR04 และบทที่ 11 ถังขยะอัตโนมัติ</td></tr>
             <tr><td>เซอร์โว SG90 + ไม้กั้น</td><td>9</td><td>บทที่ 10 Servo</td></tr>
             <tr><td>โมดูล IR (OUT)</td><td>2</td><td>บทที่ 25 อินฟราเรด (หลักเดียวกับปุ่มบทที่ 6)</td></tr>
             <tr><td>LED เขียว / แดง</td><td>5 / 6</td><td>บทที่ 4 ไฟกะพริบ</td></tr>
@@ -156,16 +156,16 @@ export default {
       caption: "state machine ของไม้กั้นทางเข้า: ทำงานแยกจากการนับรถที่ทางออก ซึ่งตรวจทุกรอบ loop",
       svg: `
 <svg viewBox="0 0 620 200" width="620" role="img" aria-label="แผนภาพสถานะ WAIT_CAR และ GATE_UP">
-  <defs><marker id="a28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text-2)"/></marker></defs>
+  <defs><marker id="a29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text-2)"/></marker></defs>
   <rect x="40" y="70" width="170" height="64" rx="32" style="fill:var(--surface-2);stroke:var(--accent)" stroke-width="2"/>
   <text x="125" y="98" text-anchor="middle" style="font:600 14px var(--font-mono);fill:var(--text)">WAIT_CAR</text>
   <text x="125" y="118" text-anchor="middle" style="font:12px var(--font-sans);fill:var(--text-2)">ไม้กั้นปิด 0°</text>
   <rect x="410" y="70" width="170" height="64" rx="32" style="fill:var(--surface-2);stroke:var(--accent)" stroke-width="2"/>
   <text x="495" y="98" text-anchor="middle" style="font:600 14px var(--font-mono);fill:var(--text)">GATE_UP</text>
   <text x="495" y="118" text-anchor="middle" style="font:12px var(--font-sans);fill:var(--text-2)">ไม้กั้นยก 90°</text>
-  <path d="M190,74 C260,30 360,30 430,74" fill="none" style="stroke:var(--text-2)" stroke-width="2" marker-end="url(#a28)"/>
+  <path d="M190,74 C260,30 360,30 430,74" fill="none" style="stroke:var(--text-2)" stroke-width="2" marker-end="url(#a29)"/>
   <text x="310" y="34" text-anchor="middle" style="font:12px var(--font-sans);fill:var(--text)">มีรถ &lt; 10 cm และ cars &lt; CAPACITY</text>
-  <path d="M430,130 C360,174 260,174 190,130" fill="none" style="stroke:var(--text-2)" stroke-width="2" marker-end="url(#a28)"/>
+  <path d="M430,130 C360,174 260,174 190,130" fill="none" style="stroke:var(--text-2)" stroke-width="2" marker-end="url(#a29)"/>
   <text x="310" y="190" text-anchor="middle" style="font:12px var(--font-sans);fill:var(--text)">ไม่เห็นรถนาน 2 วินาที → ปิด, cars++</text>
 </svg>`,
     },
