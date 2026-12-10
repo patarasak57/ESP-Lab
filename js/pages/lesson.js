@@ -10,6 +10,7 @@ import { highlightLines } from "../engine/highlight.js";
 import * as progress from "../engine/progress.js";
 import { getTool } from "../tools.js";
 import { isUno } from "../board.js";
+import { WOKWI_BY_LESSON } from "../wokwi-projects.js";
 import { mountLessonSidebar } from "../engine/lesson-sidebar.js";
 
 // ฉบับ UNO: บทที่ยังไม่มีฉากจำลอง 3 มิติ แท็บที่ 4 เป็นการทดลองใน Wokwi
@@ -258,7 +259,8 @@ async function renderLesson(lesson) {
           ${lesson.outsideKit ? `<span class="chip chip-extra" title="ไม่มีในชุดคิตของห้องแล็บ">🧰 ต้องหา ${escapeHtml(lesson.outsideKit)} เพิ่ม (นอกชุดคิต)</span>` : ""}
           <span id="status-chip"></span>
           <button class="btn btn-sm sidebar-toggle" type="button" data-sidebar-toggle aria-controls="lesson-sidebar" aria-expanded="false">☰ รายการบท</button>
-          <a class="btn btn-sm lesson-pdf" href="print.html?id=${encodeURIComponent(lesson.id)}" target="_blank" rel="noopener">📄 เอกสาร PDF</a>
+          <a class="btn btn-sm lesson-pdf" href="print.html?id=${encodeURIComponent(lesson.id)}" target="_blank" rel="noopener">📄 เอกสาร PDF</a>${isUno && WOKWI_BY_LESSON[lesson.id] ? `
+          <a class="btn btn-sm" href="wokwi.html#wk-${WOKWI_BY_LESSON[lesson.id]}">🧪 ไฟล์ Wokwi</a>` : ""}
         </div>
         ${recommendBox(lesson)}
         ${lesson.objectives?.length ? `<div class="card objectives">
