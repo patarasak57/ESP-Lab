@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>โปรเจกต์ Wokwi · TRU Maker Lab</title>
+  <meta name="description" content="บทเรียนไมโครคอนโทรลเลอร์ ESP32 และ Arduino UNO ภาษาไทย แบบลงมือทำ พร้อมโมเดล 3 มิติและการจำลองวงจร">
+  <meta name="theme-color" content="#0b7a80">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./">
+        <img class="brand-logo" src="assets/favicon.svg" alt="" width="30" height="30">
+        <span class="brand-name" data-site-name>TRU Maker Lab</span>
+      </a>
+      <span class="header-spacer"></span>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="สลับธีม"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1>โปรเจกต์ Wokwi สำหรับสอน</h1>
+      <p class="lesson-subtitle">วงจรและโค้ดสำเร็จรูปของฉบับ Arduino UNO R3 ใช้จำลองบน wokwi.com ก่อนต่อบอร์ดจริง โค้ดตรงกับในบทเรียนทุกบรรทัด</p>
+    </section>
+
+    <section class="card panel wk-steps" aria-labelledby="wk-steps-title">
+      <h2 id="wk-steps-title">วิธีเปิดโปรเจกต์ (ทำครั้งเดียวต่อบท)</h2>
+      <ol>
+        <li>กด <strong>เปิด Wokwi เปล่า</strong> ในการ์ดของบทนั้น (เปิดแท็บใหม่ที่ wokwi.com เป็นโปรเจกต์ Arduino UNO ว่าง)</li>
+        <li>กด <strong>คัดลอก sketch.ino</strong> แล้วกลับไปที่ Wokwi คลิกแท็บ <code>sketch.ino</code> กด <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd> แล้ววาง</li>
+        <li>กด <strong>คัดลอก diagram.json</strong> แล้วทำแบบเดียวกันที่แท็บ <code>diagram.json</code></li>
+        <li>บทที่มีป้าย <strong>ไลบรารี</strong>: ที่ Wokwi เปิดแท็บ <strong>Library Manager</strong> กด <strong>+</strong> แล้วเพิ่มไลบรารีตามชื่อบนป้าย ถ้าไม่เพิ่มจะคอมไพล์ไม่ผ่าน</li>
+        <li>กด ▶ เริ่มจำลอง (ถ้าไม่ได้ล็อกอินอาจต้องรอคิวคอมไพล์ 30–60 วินาที)</li>
+      </ol>
+      <p class="small muted">วิทยากร: ทำขั้นตอนนี้ด้วยบัญชี Wokwi ของตัวเอง กด <strong>Save</strong> แล้วส่งลิงก์ให้นักศึกษา นักศึกษาเปิดแล้วกดรันได้ทันที โดยไม่ต้องคัดลอกเอง</p>
+    </section>
+
+    <div id="wk-groups"><p class="muted">กำลังโหลด…</p></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      © <span data-year></span> <span data-site-name>TRU Maker Lab</span> · สื่อการสอนแบบเปิด ใช้งานออฟไลน์ได้
+    </div>
+  </footer>
+
+  <script type="module" src="js/pages/wokwi.js"></script>
+</body>
+</html>

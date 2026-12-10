@@ -1129,3 +1129,35 @@ details.notes ul { margin: 6px 0 0; padding-left: 1.1em; font-size: 0.85rem; min
   .sb-close, .sidebar-toggle { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .lesson-sidebar { transition: none; } }
+
+/* ---------- หน้าโปรเจกต์ Wokwi (wokwi.html) ---------- */
+.wk-steps h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.wk-steps ol { margin: 0 0 10px; padding-left: 1.3em; }
+.wk-steps li { margin-bottom: 4px; }
+.wk-group { margin-top: 28px; }
+.wk-group > h2 { margin: 0; font-size: 1.15rem; }
+.wk-group > p { margin: 2px 0 12px; }
+.wk-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.wk-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.wk-head { display: flex; gap: 12px; align-items: flex-start; }
+.wk-head h3 { margin: 0; font-size: 1rem; }
+.wk-head h3 a { color: inherit; text-decoration: none; }
+.wk-head h3 a:hover { color: var(--accent); text-decoration: underline; }
+.wk-head p { margin: 2px 0 0; }
+.wk-num {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-strong); font-weight: 600;
+}
+.wk-libs { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.85rem; }
+.wk-label { color: var(--text-2); }
+.wk-lib { padding: 2px 8px; border-radius: 999px; background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); }
+.wk-tip { margin: 0; }
+.wk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.wk-more summary { cursor: pointer; color: var(--text-2); }
+.wk-dl { margin: 8px 0; }
+.wk-code {
+  margin: 0; max-height: 320px; overflow: auto; padding: 10px 12px; font-size: 0.8rem; line-height: 1.5;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-s);
+}
+.wk-card { scroll-margin-top: 84px; }
+.wk-card.wk-target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-1); }

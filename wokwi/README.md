@@ -25,11 +25,15 @@
 |---|---|---|
 | `28-hc-sr04` | 28 HC-SR04 วัดระยะ | HC-SR04 (TRIG 7, ECHO 8), LED เขียว 4 / เหลือง 5 / แดง 6 |
 | `07-vr-adc-pwm` | 7 VR, ADC และ PWM | Potentiometer ที่ A0, LED ที่ขา 9 |
-| `13-state-machine` | 13 State machine | LED RGB แคโทดร่วมที่ขา 9/10/11, ปุ่มกดขา 4 |
 | `15-dht` | 15 DHT วัดอุณหภูมิและความชื้น | DHT22 ที่ขา 4, LCD 16×2 I²C ที่ A4/A5 |
 | `17-relay` | 17 รีเลย์ | โมดูลรีเลย์ (ตั้งให้สั่งด้วย LOW) ขา 7, ปุ่มกดขา 4, LED แทนหลอดไฟฝั่งโหลด |
 
 ## วิธีเปิด
+
+ง่ายที่สุดคือหน้า **Wokwi** บนเว็บ (`wokwi.html`) มีปุ่มคัดลอก `sketch.ino` / `diagram.json` ของทุกบทในโฟลเดอร์นี้ และปุ่มเปิด Wokwi เปล่า ถ้าเพิ่มโปรเจกต์ใหม่ ให้เพิ่มรายการใน `js/wokwi-projects.js` ด้วย
+
+หรือทำเอง:
+
 
 1. ไปที่ <https://wokwi.com/projects/new/arduino-uno>
 2. แท็บ `sketch.ino`: ลบของเดิม แล้ววางเนื้อหาไฟล์ `sketch.ino` ของบทนั้น

@@ -28,6 +28,7 @@ function currentLocation() {
     return { section: "lessons", lessonId: path === "lesson.html" ? new URLSearchParams(location.search).get("id") : null };
   }
   if (path === "progress.html" || path === "teacher.html") return { section: "progress" };
+  if (path === "wokwi.html") return { section: "wokwi" };
   return { section: null };
 }
 
@@ -55,6 +56,7 @@ function buildNav() {
       </button>
       <div class="nav-menu nav-lessons" id="nav-lessons-menu" hidden>${groups}</div>
     </div>
+    <a class="nav-link" href="${href("wokwi.html")}" data-section="wokwi">Wokwi</a>
     <a class="nav-link" href="${href("progress.html")}" data-section="progress">ความก้าวหน้า</a>`;
   return nav;
 }
