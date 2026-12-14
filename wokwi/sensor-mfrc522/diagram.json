@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-mfrc522",
+      "id": "rfid1",
+      "top": -250,
+      "left": 300,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -60,
+      "left": 130,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -130,
+      "left": 120,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": -60,
+      "left": 170,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led2",
+      "top": -130,
+      "left": 160,
+      "attrs": {
+        "color": "red"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "rfid1:3.3V",
+      "uno:3.3V",
+      "red",
+      []
+    ],
+    [
+      "rfid1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "rfid1:SDA",
+      "uno:10",
+      "violet",
+      []
+    ],
+    [
+      "rfid1:SCK",
+      "uno:13",
+      "gold",
+      []
+    ],
+    [
+      "rfid1:MOSI",
+      "uno:11",
+      "blue",
+      []
+    ],
+    [
+      "rfid1:MISO",
+      "uno:12",
+      "cyan",
+      []
+    ],
+    [
+      "rfid1:RST",
+      "uno:9",
+      "white",
+      []
+    ],
+    [
+      "uno:5",
+      "r1:2",
+      "green",
+      []
+    ],
+    [
+      "r1:1",
+      "led1:A",
+      "green",
+      []
+    ],
+    [
+      "led1:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:6",
+      "r2:2",
+      "red",
+      []
+    ],
+    [
+      "r2:1",
+      "led2:A",
+      "red",
+      []
+    ],
+    [
+      "led2:C",
+      "uno:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

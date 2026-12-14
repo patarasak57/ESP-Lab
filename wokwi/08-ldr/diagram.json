@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr1",
+      "top": -170,
+      "left": 300,
+      "attrs": {
+        "lux": "500"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -60,
+      "left": 120,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -130,
+      "left": 110,
+      "attrs": {
+        "color": "yellow"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "ldr1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "ldr1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "ldr1:AO",
+      "uno:A0",
+      "orange",
+      []
+    ],
+    [
+      "uno:2",
+      "r1:2",
+      "yellow",
+      []
+    ],
+    [
+      "r1:1",
+      "led1:A",
+      "yellow",
+      []
+    ],
+    [
+      "led1:C",
+      "uno:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

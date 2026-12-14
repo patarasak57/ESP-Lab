@@ -36,7 +36,8 @@ async function copyText(text) {
 }
 
 function card(p) {
-  const n = Number(p.id);
+  const num = p.id ? Number(p.id) : "🔬";
+  const title = p.id ? `<a href="lesson.html?board=uno&id=${esc(p.id)}">${esc(p.title)}</a>` : esc(p.title);
   const libs = p.libs?.length
     ? `<p class="wk-libs"><span class="wk-label">ไลบรารี</span>${p.libs.map((l) => `<span class="wk-lib">${esc(l)}</span>`).join("")}</p>`
     : "";
@@ -45,9 +46,9 @@ function card(p) {
   return `
     <article class="card wk-card" id="wk-${esc(p.dir)}">
       <header class="wk-head">
-        <span class="wk-num">${n}</span>
+        <span class="wk-num" title="${p.id ? `บทที่ ${Number(p.id)}` : "ตัวอย่างเซนเซอร์"}">${num}</span>
         <div>
-          <h3><a href="lesson.html?board=uno&id=${esc(p.id)}">${esc(p.title)}</a></h3>
+          <h3>${title}</h3>
           <p class="small muted">${esc(p.parts)}</p>
         </div>
       </header>
