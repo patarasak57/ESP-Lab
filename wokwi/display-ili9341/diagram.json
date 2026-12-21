@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "tft1",
+      "top": -330,
+      "left": 330,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "tft1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "tft1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "tft1:CS",
+      "uno:10",
+      "orange",
+      []
+    ],
+    [
+      "tft1:D/C",
+      "uno:9",
+      "purple",
+      []
+    ],
+    [
+      "tft1:MOSI",
+      "uno:11",
+      "blue",
+      []
+    ],
+    [
+      "tft1:SCK",
+      "uno:13",
+      "gold",
+      []
+    ],
+    [
+      "tft1:MISO",
+      "uno:12",
+      "cyan",
+      []
+    ],
+    [
+      "tft1:LED",
+      "uno:5V",
+      "red",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

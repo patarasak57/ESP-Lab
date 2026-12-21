@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led-bar-graph",
+      "id": "bar1",
+      "top": -150,
+      "left": 330,
+      "attrs": {
+        "color": "GYR"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot1",
+      "top": -140,
+      "left": 160,
+      "attrs": {
+        "value": "700"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "bar1:A1",
+      "uno:2",
+      "green",
+      []
+    ],
+    [
+      "bar1:A2",
+      "uno:3",
+      "green",
+      []
+    ],
+    [
+      "bar1:A3",
+      "uno:4",
+      "green",
+      []
+    ],
+    [
+      "bar1:A4",
+      "uno:5",
+      "green",
+      []
+    ],
+    [
+      "bar1:A5",
+      "uno:6",
+      "green",
+      []
+    ],
+    [
+      "bar1:A6",
+      "uno:7",
+      "green",
+      []
+    ],
+    [
+      "bar1:A7",
+      "uno:8",
+      "green",
+      []
+    ],
+    [
+      "bar1:A8",
+      "uno:9",
+      "green",
+      []
+    ],
+    [
+      "bar1:A9",
+      "uno:10",
+      "green",
+      []
+    ],
+    [
+      "bar1:A10",
+      "uno:11",
+      "green",
+      []
+    ],
+    [
+      "bar1:C1",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C2",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C3",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C4",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C5",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C6",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C7",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C8",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C9",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bar1:C10",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pot1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "pot1:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pot1:SIG",
+      "uno:A0",
+      "orange",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

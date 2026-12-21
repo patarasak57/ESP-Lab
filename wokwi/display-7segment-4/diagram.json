@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-7segment",
+      "id": "seg1",
+      "top": -150,
+      "left": 300,
+      "attrs": {
+        "common": "cathode",
+        "digits": "4"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "seg1:A",
+      "uno:2",
+      "green",
+      []
+    ],
+    [
+      "seg1:B",
+      "uno:3",
+      "green",
+      []
+    ],
+    [
+      "seg1:C",
+      "uno:4",
+      "green",
+      []
+    ],
+    [
+      "seg1:D",
+      "uno:5",
+      "green",
+      []
+    ],
+    [
+      "seg1:E",
+      "uno:6",
+      "green",
+      []
+    ],
+    [
+      "seg1:F",
+      "uno:7",
+      "green",
+      []
+    ],
+    [
+      "seg1:G",
+      "uno:8",
+      "green",
+      []
+    ],
+    [
+      "seg1:DP",
+      "uno:9",
+      "green",
+      []
+    ],
+    [
+      "seg1:DIG1",
+      "uno:10",
+      "blue",
+      []
+    ],
+    [
+      "seg1:DIG2",
+      "uno:11",
+      "blue",
+      []
+    ],
+    [
+      "seg1:DIG3",
+      "uno:12",
+      "blue",
+      []
+    ],
+    [
+      "seg1:DIG4",
+      "uno:13",
+      "blue",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

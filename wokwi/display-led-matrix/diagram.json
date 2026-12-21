@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led-matrix",
+      "id": "mx1",
+      "top": -240,
+      "left": 330,
+      "attrs": {
+        "rows": "8",
+        "cols": "8"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "mx1:DIN",
+      "uno:6",
+      "green",
+      []
+    ],
+    [
+      "mx1:VDD",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "mx1:VSS",
+      "uno:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

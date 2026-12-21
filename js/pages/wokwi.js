@@ -35,8 +35,8 @@ async function copyText(text) {
   }
 }
 
-function card(p) {
-  const num = p.id ? Number(p.id) : "🔬";
+function card(p, g) {
+  const num = p.id ? Number(p.id) : g.icon || "🔬";
   const title = p.id ? `<a href="lesson.html?board=uno&id=${esc(p.id)}">${esc(p.title)}</a>` : esc(p.title);
   const libs = p.libs?.length
     ? `<p class="wk-libs"><span class="wk-label">ไลบรารี</span>${p.libs.map((l) => `<span class="wk-lib">${esc(l)}</span>`).join("")}</p>`
@@ -46,7 +46,7 @@ function card(p) {
   return `
     <article class="card wk-card" id="wk-${esc(p.dir)}">
       <header class="wk-head">
-        <span class="wk-num" title="${p.id ? `บทที่ ${Number(p.id)}` : "ตัวอย่างเซนเซอร์"}">${num}</span>
+        <span class="wk-num" title="${p.id ? `บทที่ ${Number(p.id)}` : g.iconLabel || "ตัวอย่างเซนเซอร์"}">${num}</span>
         <div>
           <h3>${title}</h3>
           <p class="small muted">${esc(p.parts)}</p>
@@ -71,7 +71,7 @@ function render() {
     <section class="wk-group">
       <h2>${esc(g.title)}</h2>
       <p class="small muted">${esc(g.note)}</p>
-      <div class="wk-grid">${g.items.map(card).join("")}</div>
+      <div class="wk-grid">${g.items.map((p) => card(p, g)).join("")}</div>
     </section>`).join("");
 }
 
