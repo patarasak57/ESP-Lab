@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led-ring",
+      "id": "ring1",
+      "top": -230,
+      "left": 320,
+      "attrs": {
+        "pixels": "16"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "ring1:DIN",
+      "uno:6",
+      "green",
+      []
+    ],
+    [
+      "ring1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "ring1:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

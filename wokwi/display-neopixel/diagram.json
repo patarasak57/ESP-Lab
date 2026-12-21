@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-neopixel",
+      "id": "px1",
+      "top": -90,
+      "left": 200,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "px1:DIN",
+      "uno:6",
+      "green",
+      []
+    ],
+    [
+      "px1:VDD",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "px1:VSS",
+      "uno:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-epaper-2in9",
+      "id": "epd1",
+      "top": -200,
+      "left": 330,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "epd1:VCC",
+      "uno:3.3V",
+      "red",
+      []
+    ],
+    [
+      "epd1:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "epd1:DIN",
+      "uno:11",
+      "blue",
+      []
+    ],
+    [
+      "epd1:CLK",
+      "uno:13",
+      "gold",
+      []
+    ],
+    [
+      "epd1:CS",
+      "uno:10",
+      "orange",
+      []
+    ],
+    [
+      "epd1:DC",
+      "uno:9",
+      "purple",
+      []
+    ],
+    [
+      "epd1:RST",
+      "uno:8",
+      "white",
+      []
+    ],
+    [
+      "epd1:BUSY",
+      "uno:7",
+      "green",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

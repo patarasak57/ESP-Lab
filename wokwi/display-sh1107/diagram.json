@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-grove-oled-sh1107",
+      "id": "oled1",
+      "top": -170,
+      "left": 320,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "oled1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "oled1:GND.1",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "oled1:SDA",
+      "uno:A4",
+      "blue",
+      []
+    ],
+    [
+      "oled1:SCL.1",
+      "uno:A5",
+      "gold",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

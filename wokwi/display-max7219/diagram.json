@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-max7219-matrix",
+      "id": "m1",
+      "top": -130,
+      "left": 0,
+      "attrs": {
+        "chain": "4"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "m1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "m1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "m1:DIN",
+      "uno:11",
+      "blue",
+      []
+    ],
+    [
+      "m1:CS",
+      "uno:10",
+      "orange",
+      []
+    ],
+    [
+      "m1:CLK",
+      "uno:13",
+      "gold",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

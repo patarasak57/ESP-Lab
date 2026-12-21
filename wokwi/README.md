@@ -37,6 +37,33 @@
 
 โฟลเดอร์ที่ขึ้นต้นด้วย `sensor-` เป็นตัวอย่างสั้น ๆ ของเซนเซอร์ที่ไม่มีบทในเว็บ ส่วนที่ขึ้นต้นด้วยเลขบทใช้โค้ดจากบทเรียน
 
+**จอแสดงผลใน Wokwi (ครบทุกตัวในหมวด Display ของ Wokwi, ชุดคิตไม่มีจอ ใช้ลองใน Wokwi อย่างเดียว)**
+
+| โฟลเดอร์ | จอ | ต่อกับ UNO | ไลบรารี |
+|---|---|---|---|
+| `13-state-machine` | RGB LED (บท 13) | ขา 9/10/11 | – |
+| `14-lcd-i2c` | LCD 16×2 I²C (บท 14) | SDA A4, SCL A5 | LiquidCrystal I2C |
+| `display-lcd1602` | LCD 16×2 แบบขนาน | RS 12, E 11, D4–D7 → 10–7 | LiquidCrystal |
+| `display-lcd2004-i2c` | LCD 20×4 I²C | SDA A4, SCL A5 | LiquidCrystal I2C |
+| `display-lcd2004` | LCD 20×4 แบบขนาน | RS 12, E 11, D4–D7 → 10–7 | LiquidCrystal |
+| `display-ssd1306` | OLED SSD1306 128×64 | SDA A4, SCL A5 | Adafruit SSD1306, Adafruit GFX Library |
+| `display-sh1107` | Grove OLED SH1107 128×128 | SDA A4, SCL A5 | U8g2 |
+| `display-nokia5110` | Nokia 5110 84×48 | CLK 7, DIN 6, DC 5, CE 4, RST 3, ไฟ 3.3V | Adafruit PCD8544 Nokia 5110 LCD library, Adafruit GFX Library |
+| `display-ili9341` | TFT ILI9341 2.8" | CS 10, DC 9, MOSI 11, SCK 13, MISO 12 | Adafruit ILI9341, Adafruit GFX Library |
+| `display-ili9341-touch` | TFT ILI9341 2.8" จอสัมผัส | SPI เหมือนด้านบน + ทัช SDA A4, SCL A5 | Adafruit ILI9341, Adafruit FT6206 Library, Adafruit GFX Library |
+| `display-epaper` | e-Paper 2.9" (beta) | CLK 13, DIN 11, CS 10, DC 9, RST 8, BUSY 7, ไฟ 3.3V | – |
+| `display-max7219` | LED Dot Matrix MAX7219 × 4 | DIN 11, CLK 13, CS 10 | MD_Parola, MD_MAX72XX |
+| `display-neopixel` | NeoPixel 1 ดวง | ขา 6 | Adafruit NeoPixel |
+| `display-led-ring` | วงแหวน NeoPixel 16 ดวง | ขา 6 | Adafruit NeoPixel |
+| `display-led-strip` | แถบไฟ NeoPixel 8 ดวง | ขา 6 | Adafruit NeoPixel |
+| `display-led-matrix` | LED Matrix NeoPixel 8×8 | ขา 6 | Adafruit NeoPixel |
+| `display-neopixel-meter` | NeoPixel Meter (วัด FPS) | ขา 6 | Adafruit NeoPixel |
+| `display-7segment` | 7-Segment 1 หลัก | A–G → 2–8 | – |
+| `display-7segment-4` | 7-Segment 4 หลัก | segment → 2–9, หลัก → 10–13 | SevSeg |
+| `display-tm1637` | TM1637 นาฬิกา | CLK 2, DIO 3 | TM1637 |
+| `display-tm1637-dp` | TM1637 จุดทศนิยม | CLK 2, DIO 3, ตัวต้านทานปรับค่า A0 | TM1637 |
+| `display-bar-graph` | LED Bar Graph 10 ช่อง | 2–11, ตัวต้านทานปรับค่า A0 | – |
+
 **บทเสริม (ไม่ได้ใช้ในแผนอบรมปัจจุบัน)**
 
 | โฟลเดอร์ | บท | อุปกรณ์ใน Wokwi |
@@ -69,6 +96,8 @@
 - **บท 15:** Wokwi มีแค่ DHT22 โค้ดจึงเป็น `DHT dht(4, DHT22);` ตอนต่อ DHT11 จริงให้แก้เป็น `DHT11` ขาข้อมูลของ DHT22 ใน Wokwi ชื่อ `SDA`
 - **บท 17:** รีเลย์ใน Wokwi ค่าเริ่มต้นสั่งด้วย HIGH ไฟล์นี้ตั้ง `"transistor": "pnp"` ไว้แล้ว ให้สั่งด้วย LOW เหมือนโมดูลจริง ถ้าลากรีเลย์ใหม่ใน Wokwi ต้องตั้งค่านี้เองทุกครั้ง
   ปุ่มใน Wokwi จำลองหน้าสัมผัสเด้งด้วย โค้ดบทนี้จึงหน่วง `delay(50)` ทุกครั้งที่ปุ่มเปลี่ยนสถานะ ทั้งตอนกดและตอนปล่อย ถ้าหน่วงแค่ตอนกด รีเลย์จะสลับซ้ำตอนปล่อยปุ่ม
+- **e-Paper:** ชิปจำลองของ Wokwi รับข้อมูลได้ทีละ 1 ไบต์ต่อการดึง CS ลงหนึ่งครั้ง ไลบรารี GxEPD2 จึงวาดไม่ขึ้น ไฟล์นี้เขียนคำสั่ง SSD1680 เองแบบไม่ใช้ไลบรารี และจำลองช้ามาก (รอ 2–3 นาที)
+- **7-Segment, Bar Graph, Nokia 5110:** ใน Wokwi ไม่ต้องใช้ตัวต้านทานหรือตัวแบ่งแรงดัน แต่ของจริงต้องมี
 - ต่อสายตรงจากบอร์ดไปที่อุปกรณ์ ไม่ผ่านเบรดบอร์ด ตำแหน่งรูบนเบรดบอร์ดของจริงดูได้จากตารางต่อสายในบทเรียน
 
 ตารางเทียบอุปกรณ์ทุกชิ้นในชุดคิตกับ Wokwi อยู่ในเอกสารกำหนดการอบรม หัวข้อ "อุปกรณ์ใน Wokwi เทียบกับของจริง"

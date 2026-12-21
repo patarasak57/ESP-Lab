@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "author": "TRU Maker Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-tm1637-7segment",
+      "id": "tm1",
+      "top": -110,
+      "left": 320,
+      "attrs": {
+        "color": "red"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "tm1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "tm1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "tm1:CLK",
+      "uno:2",
+      "gold",
+      []
+    ],
+    [
+      "tm1:DIO",
+      "uno:3",
+      "blue",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
